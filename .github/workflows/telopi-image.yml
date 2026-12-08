@@ -10,8 +10,12 @@
 name: Telopi Grafana image
 
 on:  # yamllint disable-line rule:truthy
+  # Publishes only from the release branches (telopi-13.3, ...) and tags. A
+  # feature branch gets only its pull request's build, which publishes
+  # nothing, whatever its name; run this workflow by hand with push: true to
+  # publish a branch's image before it merges.
   push:
-    branches: ['telopi-*']
+    branches: ['telopi-[0-9]*']
     tags: ['v*-telopi.*']
   pull_request:
     branches: ['telopi-*']

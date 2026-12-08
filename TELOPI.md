@@ -59,6 +59,11 @@ Release by tagging the branch: `git tag v13.3.2-telopi.1 && git push origin v13.
 | pull request to `telopi-X.Y` | build + smoke test only, nothing pushed |
 | manual (Actions → Run workflow) | build + smoke test; tick *push* to publish |
 
+Only the release branches `telopi-X.Y` publish on push. Work on any other
+branch (for example `telopi-apps-at-root`) and open a pull request into
+`telopi-X.Y`: it is built and smoke-tested, not published. To try its image
+before merging, run the workflow by hand on that branch with *push* ticked.
+
 Test `sha-…` images on stage; deploy release tags (`X.Y.Z-telopi.N`) to production, never `latest`.
 Roll back by redeploying the previous tag.
 
