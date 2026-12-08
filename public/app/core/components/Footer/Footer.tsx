@@ -73,7 +73,10 @@ function getVersionLinks(hideEdition?: boolean): FooterLink[] {
     target: '_blank',
     id: 'version',
     text: buildInfo.versionString,
-    url: hasReleaseNotes ? `https://github.com/grafana/grafana/blob/main/CHANGELOG.md` : undefined,
+    // Telopi: link to the exact source this build was made from (optiop/grafana).
+    url: hasReleaseNotes
+      ? `https://github.com/optiop/grafana${buildInfo.commit ? `/tree/${buildInfo.commit}` : ''}`
+      : undefined,
   });
 
   if (buildInfo.hasUpdate) {

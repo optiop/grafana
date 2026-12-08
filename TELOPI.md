@@ -23,6 +23,7 @@ Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi
 | `public/app/core/components/Branding/Branding.tsx` | Logo, app title `Telopi`, login title, login background |
 | `pkg/api/index.go` | Tab title, favicon and loading logo served by the backend |
 | `public/views/index.html`, `public/views/error.html` | Mask icon colour and loader/error texts |
+| `public/app/core/components/Footer/Footer.tsx` | Version link points to this build's commit in `optiop/grafana` |
 
 The version shown in the help menu stays "Grafana vX.Y.Z" on purpose: Telopi is built on Grafana (AGPL-3.0).
 
