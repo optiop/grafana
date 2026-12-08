@@ -5,9 +5,10 @@ import { colorManipulator, type GrafanaTheme2, type NavModelItem } from '@grafan
 import { selectors } from '@grafana/e2e-selectors';
 import { reportInteraction } from '@grafana/runtime';
 import { Text, Tooltip, useStyles2, useTheme2 } from '@grafana/ui';
-import g8LoginDarkSvg from 'img/g8_login_dark.svg';
-import g8LoginLightSvg from 'img/g8_login_light.svg';
-import grafanaIconSvg from 'img/grafana_icon.svg';
+import telopiIconSvg from 'img/telopi_icon.svg';
+
+// Telopi brand (telopi.com): the live-point blue of the mark.
+const TELOPI_BRAND = '#4e80ee';
 
 export interface BrandComponentProps {
   className?: string;
@@ -15,7 +16,7 @@ export interface BrandComponentProps {
 }
 
 const LoginLogo: FC<BrandComponentProps & { logo?: string }> = ({ className, logo }) => {
-  return <img className={className} src={`${logo ? logo : grafanaIconSvg}`} alt="Grafana" />;
+  return <img className={className} src={`${logo ? logo : telopiIconSvg}`} alt="Telopi" />;
 };
 
 const LoginBackground: FC<BrandComponentProps> = ({ className, children }) => {
@@ -29,20 +30,13 @@ const LoginBackground: FC<BrandComponentProps> = ({ className, children }) => {
       right: 0,
       bottom: 0,
       top: 0,
-      background: `url(${theme.isDark ? g8LoginDarkSvg : g8LoginLightSvg})`,
-      backgroundPosition: 'top center',
-      backgroundSize: 'auto',
+      background: `radial-gradient(ellipse 60% 50% at 50% 0%, ${colorManipulator.alpha(TELOPI_BRAND, theme.isDark ? 0.22 : 0.14)}, transparent 70%), ${theme.colors.background.canvas}`,
       backgroundRepeat: 'no-repeat',
 
       opacity: 0,
 
       [theme.transitions.handleMotion('no-preference', 'reduce')]: {
         transition: 'opacity 3s ease-in-out',
-      },
-
-      [theme.breakpoints.up('md')]: {
-        backgroundPosition: 'center',
-        backgroundSize: 'cover',
       },
     },
   });
@@ -51,7 +45,7 @@ const LoginBackground: FC<BrandComponentProps> = ({ className, children }) => {
 };
 
 const MenuLogo: FC<BrandComponentProps> = ({ className }) => {
-  return <img className={className} src={grafanaIconSvg} alt="Grafana" />;
+  return <img className={className} src={telopiIconSvg} alt="Telopi" />;
 };
 
 export function HomeLogo({ homeNav, onClick }: { homeNav?: NavModelItem; onClick?: () => void }) {
@@ -147,8 +141,8 @@ export class Branding {
   static LoginBackground = LoginBackground;
   static MenuLogo = MenuLogo;
   static LoginBoxBackground = LoginBoxBackground;
-  static AppTitle = 'Grafana';
-  static LoginTitle = 'Welcome to Grafana';
+  static AppTitle = 'Telopi';
+  static LoginTitle = 'Welcome to Telopi';
   static HideEdition = false;
   static GetLoginSubTitle = (): null | string => {
     return null;

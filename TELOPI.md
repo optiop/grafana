@@ -12,6 +12,20 @@ Telopi is based on **Grafana releases**, never on upstream `main`.
 
 Upstream CI workflows are removed on `telopi-*` branches; only `.github/workflows/telopi-*.yml` live there.
 
+## Branding
+
+Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi-specific lives in:
+
+| File | What |
+|------|------|
+| `public/img/telopi_icon.svg` | Logo: sidebar, login page, loading screen |
+| `public/img/telopi_fav32.png`, `telopi_apple-touch-icon.png`, `telopi_mask_icon.svg` | Browser icons (rendered from the logo) |
+| `public/app/core/components/Branding/Branding.tsx` | Logo, app title `Telopi`, login title, login background |
+| `pkg/api/index.go` | Tab title, favicon and loading logo served by the backend |
+| `public/views/index.html`, `public/views/error.html` | Mask icon colour and loader/error texts |
+
+The version shown in the help menu stays "Grafana vX.Y.Z" on purpose: Telopi is built on Grafana (AGPL-3.0).
+
 ## Versions
 
 `<grafana version>-telopi.<n>`, e.g. `13.3.2-telopi.1`
