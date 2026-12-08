@@ -1,0 +1,193 @@
+---
+# Builds the Telopi Grafana image from this fork and publishes it to GHCR.
+#
+#   push to telopi-X.Y       -> sha-<short>, telopi-X.Y (+ latest on the default branch)
+#   tag vX.Y.Z-telopi.N      -> X.Y.Z-telopi.N, sha-<short>
+#   pull_request / manual    -> build + smoke test (manual can opt into push)
+#
+# Each architecture is built natively on its own runner, smoke-tested by
+# digest, and only then combined into a tagged multi-arch manifest.
+name: Telopi Grafana image
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: ['telopi-*']
+    tags: ['v*-telopi.*']
+  pull_request:
+    branches: ['telopi-*']
+  workflow_dispatch:
+    inputs:
+      push:
+        description: Push the image to ghcr.io
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/optiop/telopi-grafana
+  PUSH: ${{ github.event_name == 'push' || inputs.push == true }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        if: env.PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.title=Telopi Grafana
+            org.opencontainers.image.vendor=Optiop
+
+      - name: Build (and push by digest)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            JS_PLATFORM=linux/${{ matrix.arch }}
+            COMMIT_SHA=${{ github.sha }}
+            BUILD_BRANCH=${{ github.head_ref || github.ref_name }}
+          cache-from: type=gha,scope=telopi-grafana-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=telopi-grafana-${{ matrix.arch }}
+          outputs: >-
+            ${{ env.PUSH == 'true'
+            && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE)
+            || format('type=docker,name={0}:ci', env.IMAGE) }}
+
+      - name: Smoke test
+        env:
+          REF: >-
+            ${{ env.PUSH == 'true'
+            && format('{0}@{1}', env.IMAGE, steps.build.outputs.digest)
+            || format('{0}:ci', env.IMAGE) }}
+        run: |
+          docker run -d --name grafana -p 3000:3000 "$REF"
+          for _ in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/health; then
+              echo; echo "Grafana is healthy"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs grafana
+          exit 1
+
+      - name: Export digest
+        if: env.PUSH == 'true'
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          touch "${RUNNER_TEMP}/digests/${DIGEST#sha256:}"
+
+      - name: Upload digest
+        if: env.PUSH == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish multi-arch manifest
+    needs: build
+    if: github.event_name == 'push' || inputs.push == true
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,prefix=sha-
+            type=ref,event=branch
+            type=match,pattern=v(.*),group=1
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Create and push manifest
+        working-directory: ${{ runner.temp }}/digests
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          args=()
+          while read -r tag; do [ -n "$tag" ] && args+=(-t "$tag"); done <<< "$TAGS"
+          for d in *; do args+=("${IMAGE}@sha256:${d}"); done
+          docker buildx imagetools create "${args[@]}"
+
+      - name: Inspect
+        run: |
+          docker buildx imagetools inspect \
+            "${IMAGE}:${{ steps.meta.outputs.version }}"
+          {
+            echo "### Published \`${IMAGE}\`"
+            echo '```'
+            echo "${{ steps.meta.outputs.tags }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

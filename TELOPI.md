@@ -1,0 +1,67 @@
+# Telopi Grafana
+
+Optiop's fork of [grafana/grafana](https://github.com/grafana/grafana), built into the Telopi Grafana image.
+Telopi is based on **Grafana releases**, never on upstream `main`.
+
+## Branches
+
+| Branch        | Purpose |
+|---------------|---------|
+| `main`        | Untouched mirror of upstream `grafana/grafana` `main`. Never commit here. |
+| `telopi-X.Y`  | Upstream release tag `vX.Y.Z` + Telopi commits (CI, branding, features). The newest one is the default branch. |
+
+Upstream CI workflows are removed on `telopi-*` branches; only `.github/workflows/telopi-*.yml` live there.
+
+## Versions
+
+`<grafana version>-telopi.<n>`, e.g. `13.3.2-telopi.1`
+
+- `<n>` goes up with every Telopi release on the same Grafana base (`-telopi.2`, `-telopi.3`, …).
+- It restarts at `1` when the Grafana base changes (`13.3.3-telopi.1`).
+
+Release by tagging the branch: `git tag v13.3.2-telopi.1 && git push origin v13.3.2-telopi.1`.
+
+## Image
+
+`ghcr.io/optiop/telopi-grafana`, built by `.github/workflows/telopi-image.yml`
+(linux/amd64 + linux/arm64, each smoke-tested via `/api/health` before tagging).
+
+| Trigger | Image tags |
+|---------|------------|
+| push to `telopi-X.Y` | `sha-<short>`, `telopi-X.Y`, plus `latest` on the default branch |
+| tag `vX.Y.Z-telopi.N` | `X.Y.Z-telopi.N`, `sha-<short>` |
+| pull request to `telopi-X.Y` | build + smoke test only, nothing pushed |
+| manual (Actions → Run workflow) | build + smoke test; tick *push* to publish |
+
+Test `sha-…` images on stage; deploy release tags (`X.Y.Z-telopi.N`) to production, never `latest`.
+Roll back by redeploying the previous tag.
+
+## Upstream
+
+```sh
+git remote add upstream https://github.com/grafana/grafana.git
+git fetch upstream --tags
+```
+
+**Patch release** (e.g. 13.3.2 → 13.3.3), on the same branch:
+
+```sh
+git checkout telopi-13.3
+git merge v13.3.3
+git rm -r --quiet $(git ls-files .github/workflows | grep -v '/telopi-') 2>/dev/null; git commit --no-edit
+git push origin telopi-13.3          # builds sha-… for stage
+git tag v13.3.3-telopi.1 && git push origin v13.3.3-telopi.1
+```
+
+If the merge stops on conflicts in `.github/workflows/`, resolve them with the same `git rm` line.
+
+**Minor/major release** (e.g. → 13.4.0), on a new branch:
+
+```sh
+git checkout -b telopi-13.4 v13.4.0
+git rm -r --quiet .github/workflows && git commit -m "Remove upstream Grafana CI workflows"
+git cherry-pick <Telopi commits from telopi-13.3, after its workflow-removal commit>
+git push origin telopi-13.4          # then make it the default branch on GitHub
+```
+
+Keep Telopi changes small and isolated (assets, config, plugins) so upgrades stay cheap.
