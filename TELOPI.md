@@ -27,6 +27,17 @@ Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi
 
 The version shown in the help menu stays "Grafana vX.Y.Z" on purpose: Telopi is built on Grafana (AGPL-3.0).
 
+## Menu
+
+Telopi's app plugins (Telopi RUM, `optiop/telopi-rum`, and those after it)
+are top-level entries of the menu, beside Dashboards and Alerting; there is
+no "More apps" section. `telopiAppsAtRoot`
+(`pkg/services/navtree/navtreeimpl/telopi_navtree.go`, called once in
+`navtree.go` right after `addAppLinks`) moves what Grafana put under "More
+apps" to the top level. Upstream's own code and tests are untouched, so a
+rebase conflicts at most on that one call. An app whose section Grafana or
+`[navigation.app_sections]` configures stays where that puts it.
+
 ## Versions
 
 `<grafana version>-telopi.<n>`, e.g. `13.3.2-telopi.1`

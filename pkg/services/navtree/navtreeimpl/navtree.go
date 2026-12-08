@@ -181,6 +181,8 @@ func (s *ServiceImpl) GetNavTree(c *contextmodel.ReqContext, prefs *pref.Prefere
 	if err := s.addAppLinks(treeRoot, c); err != nil {
 		return nil, err
 	}
+	// Telopi: apps at the top level of the menu, no "More apps" (TELOPI.md, "Menu").
+	telopiAppsAtRoot(treeRoot)
 
 	// NOTE: empty admin section cleanup is intentionally NOT done here.
 	// It happens in setIndexViewData (pkg/api/index.go) AFTER RunIndexDataHooks,
