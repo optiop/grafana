@@ -38,6 +38,17 @@ apps" to the top level. Upstream's own code and tests are untouched, so a
 rebase conflicts at most on that one call. An app whose section Grafana or
 `[navigation.app_sections]` configures stays where that puts it.
 
+Telopi AI comes first in the menu (PLT-343). That is a setting,
+`[navigation.app_sections]` in the Helm chart, not a change here.
+
+The menu has no Starred entry (PLT-343): `starred` is in `NON_MENU_NAV_IDS`
+(`public/app/core/components/AppChrome/MegaMenu/utils.ts`). People can still
+star a dashboard and find it under Dashboards, with the Starred filter.
+`telopiMenu.test.tsx` beside it fails when an upgrade brings the entry back.
+The ⌘K search leaves it out too: `useStaticActions`
+(`public/app/features/commandPalette/actions/staticActions.ts`), checked in
+`staticActions.test.tsx`. It still finds starred dashboards by name.
+
 ## No adverts
 
 Customers never see promotion of Grafana Cloud, Grafana Enterprise or other

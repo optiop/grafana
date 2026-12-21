@@ -22,7 +22,7 @@ import { getGrafanaSearcher } from 'app/features/search/service/searcher';
 import { MegaMenu } from './MegaMenu';
 import { customisableNavTree, nestedNavTree } from './__mocks__/fixtures';
 import { HIDDEN_ITEMS_STORAGE_KEY, SECTION_ORDER_STORAGE_KEY } from './hooks';
-import { HIDDEN_NAV_ITEMS } from './utils';
+import { HIDDEN_NAV_ITEMS, NON_MENU_NAV_IDS } from './utils';
 
 // The org switcher fetches user orgs on mount when signed in, which is irrelevant here.
 jest.mock('../OrganizationSwitcher/OrganizationSwitcher', () => ({
@@ -90,6 +90,15 @@ const renderMegaMenu = ({
 };
 
 describe('MegaMenu', () => {
+  // Telopi: the menu does not list Starred (telopiMenu.test.tsx). Upstream's tests below expect it.
+  beforeAll(() => {
+    NON_MENU_NAV_IDS.delete('starred');
+  });
+
+  afterAll(() => {
+    NON_MENU_NAV_IDS.add('starred');
+  });
+
   beforeEach(() => {
     // Seed one starred dashboard and the searcher that resolves it, so the real starred-items sync
     // populates the Starred section deterministically (the stars query runs regardless of sign-in).

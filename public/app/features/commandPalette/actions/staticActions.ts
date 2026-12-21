@@ -169,7 +169,8 @@ export function useStaticActions(): CommandPaletteAction[] {
   const { queryLibraryEnabled, openDrawer } = useQueryLibraryContext();
 
   return useMemo(() => {
-    let navBarActions = navTreeToActions(navBarTree);
+    // Telopi: no Starred entry, as in the menu (TELOPI.md, "Menu"). The search still finds starred dashboards by name.
+    let navBarActions = navTreeToActions(navBarTree.filter((item) => item.id !== 'starred'));
 
     const canCreateDashboard = contextSrv.hasPermission(AccessControlAction.DashboardsCreate);
 
