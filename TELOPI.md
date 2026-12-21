@@ -38,6 +38,32 @@ apps" to the top level. Upstream's own code and tests are untouched, so a
 rebase conflicts at most on that one call. An app whose section Grafana or
 `[navigation.app_sections]` configures stays where that puts it.
 
+## No adverts
+
+Customers never see promotion of Grafana Cloud, Grafana Enterprise or other
+paid Grafana Labs products (PLT-346). What a Grafana setting can switch off
+(news feed, Cloud migration, update notice, ...) is set in the Helm chart, not
+here. The rest is removed in the source, each place marked `Telopi:`:
+
+| File | What is removed |
+|------|-----------------|
+| `public/app/features/admin/EnterpriseAuthFeaturesCard.tsx` | `isOpenSourceBuildOrUnlicenced` returns false. Upstream uses it only for adverts: Enterprise authentication card (Users, Teams), SAML and SCIM cards (Authentication), IRM and Synthetic Monitoring cards (Alerting), Permissions/Insights/Cache tabs and "free-forever Grafana Cloud plan" boxes (data sources, Git Sync), "Learn more" on Enterprise plugins |
+| `public/app/features/admin/UpgradePage.tsx` | "Get Grafana Enterprise" below the server statistics |
+| `public/app/core/components/Footer/Footer.tsx` | Support (Enterprise sales page) and Community links in the footer and help menu |
+| `pkg/services/licensing/oss.go` | "Open Source" links to this repo's licence, not Grafana's product page |
+| `public/app/features/plugins/admin/helpers.ts` | Enterprise and paid marketplace plugins that are not installed (plugin catalogue, Add new connection) |
+| `public/app/features/datasources/state/buildCategories.ts` | Grafana Cloud and Enterprise entries in the "Add data source" list |
+| `public/app/features/alerting/unified/components/receivers/form/GrafanaReceiverForm.tsx` | "Grafana IRM" in the contact point types, unless its plugin is installed or the contact point uses it |
+| `public/app/features/explore/RecentQueries/RecentQueriesModal.tsx` | Disabled "Saved queries" tab with a Cloud badge |
+| `public/app/features/browse-dashboards/components/QuotaLimitBanner.tsx` | "Request quota extension" button |
+| `public/app/features/provisioning/Shared/GitSyncLimitationsAlert.tsx` | Tip about an Enterprise-only banner |
+| `public/app/plugins/panel/news/` | Grafana Labs blog as the News panel's default feed |
+
+`public/app/features/admin/telopiAdverts.test.tsx` fails when an upgrade brings
+the main ones back. On every upgrade, also check that new uses of
+`isOpenSourceBuildOrUnlicenced` are still only adverts.
+Licence, copyright and the "Grafana vX.Y.Z" version text stay: they are legally needed.
+
 ## Versions
 
 `<grafana version>-telopi.<n>`, e.g. `13.3.2-telopi.1`

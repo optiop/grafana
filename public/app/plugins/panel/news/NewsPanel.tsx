@@ -12,7 +12,18 @@ import { useNewsFeed } from './useNewsFeed';
 
 interface NewsPanelProps extends PanelProps<Options> {}
 
+/** Telopi: a panel without a feed URL asks for one instead of showing the Grafana Labs blog (PLT-346). */
 export function NewsPanel(props: NewsPanelProps) {
+  if (!props.options.feedUrl) {
+    return (
+      <Trans i18nKey="news.news-panel.no-feed-url">Set the URL of an RSS or Atom feed in the panel options.</Trans>
+    );
+  }
+
+  return <NewsFeedPanel {...props} />;
+}
+
+function NewsFeedPanel(props: NewsPanelProps) {
   const {
     options: { feedUrl = DEFAULT_FEED_URL, showImage },
   } = props;

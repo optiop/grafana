@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from 'test/test-utils';
 import { API_GROUP as DASHBOARD_API_GROUP } from '@grafana/api-clients/rtkq/dashboard/v0alpha1';
 import { API_GROUP as FOLDER_API_GROUP } from '@grafana/api-clients/rtkq/folder/v1beta1';
 import { store } from '@grafana/data';
-import { setBackendSrv } from '@grafana/runtime';
+import { config, setBackendSrv } from '@grafana/runtime';
 import { QUOTAS_USAGE_URL } from '@grafana/test-utils/handlers';
 import server, { setupMockServer } from '@grafana/test-utils/server';
 import { backendSrv } from 'app/core/services/backend_srv';
@@ -222,6 +222,25 @@ describe('QuotaLimitBanner', () => {
   });
 
   describe('request quota extension', () => {
+    const originalNamespace = config.namespace;
+
+    beforeEach(() => {
+      config.namespace = 'stacks-1';
+    });
+
+    afterEach(() => {
+      config.namespace = originalNamespace;
+    });
+
+    it('hides button outside Grafana Cloud', async () => {
+      config.namespace = 'default';
+      mockUsage({ usage: 1000, limit: 1000 }, { usage: 100, limit: 1000 });
+      render(<QuotaLimitBanner />);
+
+      const alert = await screen.findByRole('alert', errorAlert);
+      expect(within(alert).queryByRole('button', extensionButton)).not.toBeInTheDocument();
+    });
+
     it('shows button for paying customers', async () => {
       mockUsage({ usage: 1000, limit: 1000 }, { usage: 100, limit: 1000 });
       render(<QuotaLimitBanner />);

@@ -314,14 +314,12 @@ describe('Plugin details page', () => {
       config.licenseInfo.enabledFeatures = {};
       config.buildInfo.edition = GrafanaEdition.Enterprise;
 
-      const bannerText = 'This plugin is only available in Grafana Cloud and Grafana Enterprise.';
-
-      const { queryByRole, queryByText } = renderPluginDetails({ id, isInstalled: true, isEnterprise: true });
+      const { queryByRole } = renderPluginDetails({ id, isInstalled: true, isEnterprise: true });
 
       expect(await queryByRole('button', { name: /Install/ })).not.toBeInTheDocument();
       expect(await queryByRole('button', { name: /Uninstall/ })).toBeInTheDocument();
-      expect(queryByText(bannerText)).toBeInTheDocument();
-      expect(queryByRole('link', { name: /learn more/i })).toBeInTheDocument();
+      // Telopi: no link to Grafana Labs' sales page
+      expect(queryByRole('link', { name: /learn more/i })).not.toBeInTheDocument();
     });
 
     it('should display a banner for marketplace plugins', async () => {

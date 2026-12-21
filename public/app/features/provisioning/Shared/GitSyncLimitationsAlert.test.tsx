@@ -3,7 +3,7 @@ import { render, screen } from 'test/test-utils';
 import { GitSyncLimitationsAlert } from './GitSyncLimitationsAlert';
 
 describe('GitSyncLimitationsAlert', () => {
-  it('shows the limitations, docs link and announcement banner advice', async () => {
+  it('shows the limitations and docs link, without the Enterprise announcement banner tip', async () => {
     render(<GitSyncLimitationsAlert />);
 
     expect(await screen.findByText(/review git sync limitations before proceeding/i)).toBeInTheDocument();
@@ -11,11 +11,7 @@ describe('GitSyncLimitationsAlert', () => {
       'href',
       expect.stringContaining('grafana.com/docs')
     );
-    expect(screen.getByText(/announcement banner/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /this guide/i })).toHaveAttribute(
-      'href',
-      expect.stringContaining('announcement-banner')
-    );
+    expect(screen.queryByText(/announcement banner/i)).not.toBeInTheDocument();
   });
 
   it('warns that alerts and library panels are lost for an instance migration', async () => {

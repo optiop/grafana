@@ -4,7 +4,7 @@ import { useCallback, useEffect } from 'react';
 import { type GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { reportInteraction } from '@grafana/runtime';
-import { Badge, Modal, Tab, TabsBar, Tooltip, useStyles2 } from '@grafana/ui';
+import { Modal, Tab, TabsBar, useStyles2 } from '@grafana/ui';
 import { type RichHistoryQuery } from 'app/types/explore';
 
 import { type OnSelectQueriesType } from '../QueryLibrary/types';
@@ -44,30 +44,7 @@ export function RecentQueriesModal({ isOpen, onClose, onSelectQuery }: Props) {
       <div className={styles.titleRow}>
         <TabsBar className={styles.tabsBar} hideBorder>
           <Tab label={t('recent-queries.modal.tabs.recent', 'Recent queries')} active={true} onChangeTab={() => {}} />
-          <Tooltip
-            content={t(
-              'recent-queries.modal.tabs.saved-tooltip',
-              'Saved queries are available in Cloud and Enterprise.'
-            )}
-            placement="bottom"
-          >
-            <Tab
-              label={t('recent-queries.modal.tabs.saved', 'Saved queries')}
-              active={false}
-              onChangeTab={() => {}}
-              disabled={true}
-              suffix={({ className }) => (
-                <span className={className}>
-                  <Badge
-                    text={t('recent-queries.modal.tabs.saved-badge', 'Cloud')}
-                    color="blue"
-                    icon="info-circle"
-                    className={styles.cloudBadge}
-                  />
-                </span>
-              )}
-            />
-          </Tooltip>
+          {/* Telopi: no disabled "Saved queries" tab, it advertises Grafana Cloud (PLT-346) */}
         </TabsBar>
       </div>
       <RecentQueriesDescription />
@@ -124,10 +101,5 @@ const getStyles = (theme: GrafanaTheme2) => ({
   }),
   tabsBar: css({
     marginBottom: 0,
-  }),
-  cloudBadge: css({
-    '& svg': {
-      marginRight: 0,
-    },
   }),
 });

@@ -27,10 +27,7 @@ export function UpgradePage({ navModel }: Props) {
     <Page navModel={navModel}>
       <Page.Contents>
         <ServerStats />
-        <UpgradeInfo
-          editionNotice="You are running the open-source version of Grafana.
-        You have to install the Enterprise edition in order enable Enterprise features."
-        />
+        {/* Telopi: statistics only, <UpgradeInfo /> is an advert for Grafana Enterprise (PLT-346) */}
       </Page.Contents>
     </Page>
   );

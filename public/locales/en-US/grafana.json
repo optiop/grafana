@@ -13258,6 +13258,7 @@
     "news-panel": {
       "body-error-loading-rss-feed": "Make sure that the feed URL is correct and that CORS is configured correctly on the server. See <2>News panel documentation.</2>",
       "loading": "Loading...",
+      "no-feed-url": "Set the URL of an RSS or Atom feed in the panel options.",
       "title-error-loading-rss-feed": "Error loading RSS feed"
     },
     "title": "Latest from the blog"

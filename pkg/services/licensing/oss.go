@@ -42,7 +42,8 @@ func (l *OSSLicensingService) LicenseURL(showAdminLicensingPage bool) string {
 		return l.Cfg.AppSubURL + "/admin/upgrading"
 	}
 
-	return "https://grafana.com/oss/grafana?utm_source=grafana_footer"
+	// Telopi: the licence of this build instead of Grafana's product page (PLT-346).
+	return "https://github.com/optiop/grafana/blob/HEAD/LICENSE"
 }
 
 func (*OSSLicensingService) EnabledFeatures() map[string]bool {

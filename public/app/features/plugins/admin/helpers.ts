@@ -63,7 +63,10 @@ export function mergeLocalsAndRemotes({
     const error = errorByPluginId[remotePlugin.slug];
     const shouldSkip = remotePlugin.status === RemotePluginStatus.Deprecated && !localCounterpart; // We are only listing deprecated plugins in case they are installed.
 
-    if (!shouldSkip) {
+    // Telopi: paid plugins are only listed when they are installed (PLT-346).
+    const isUpsell = isPaidPlugin(remotePlugin) && !localCounterpart;
+
+    if (!shouldSkip && !isUpsell) {
       let catalogPlugin = mergeLocalAndRemote(localCounterpart, remotePlugin, error);
       if (config.pluginAdminExternalManageEnabled) {
         catalogPlugin = mergeCloudState(
@@ -78,6 +81,13 @@ export function mergeLocalsAndRemotes({
   });
 
   return catalogPlugins;
+}
+
+function isPaidPlugin({ status, versionDistributionType }: RemotePlugin) {
+  return (
+    (status === RemotePluginStatus.Enterprise && !featureEnabled('enterprise.plugins')) ||
+    versionDistributionType === 'marketplace'
+  );
 }
 
 export function mergeLocalAndRemote(local?: LocalPlugin, remote?: RemotePlugin, error?: PluginError): CatalogPlugin {
