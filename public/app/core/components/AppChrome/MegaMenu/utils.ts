@@ -265,8 +265,9 @@ const PROTECTED_NAV_IDS = new Set(['home', 'bookmarks', 'starred']);
 /**
  * Items the mega menu never lists directly (surfaced elsewhere in the chrome). Home is reached via
  * the logo, so it isn't repeated as a menu item.
+ * Telopi: nor Starred (TELOPI.md, "Menu"). It stays in the nav tree, which the page /dashboards?starred needs.
  */
-export const NON_MENU_NAV_IDS = new Set(['profile', 'help', HOME_NAV_ID]);
+export const NON_MENU_NAV_IDS = new Set(['profile', 'help', HOME_NAV_ID, 'starred']);
 
 /**
  * Items excluded from the main left navigation for all users, including pins and customisation.
