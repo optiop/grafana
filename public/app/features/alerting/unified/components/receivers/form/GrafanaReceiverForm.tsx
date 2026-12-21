@@ -145,9 +145,16 @@ export const GrafanaReceiverForm = ({ contactPoint, readOnly = false, editMode }
     );
   }
 
+  // Telopi: without the plugin, Grafana IRM is only a disabled "Recommended" advert at the top of the list.
+  // Keep it for contact points that already use it (PLT-346).
+  const showOnCall =
+    onCallNotifierMeta.enabled ||
+    contactPoint?.grafana_managed_receiver_configs?.some(({ type }) => type === ReceiverTypes.OnCall);
+  const visibleNotifiers = grafanaNotifiers.filter(({ type }) => type !== ReceiverTypes.OnCall || showOnCall);
+
   // Map notifiers to Notifier[] format for ReceiverForm
   // The grafanaNotifiers include version-specific options via the versions array from the backend
-  const notifiers: Notifier[] = grafanaNotifiers.map((n) => {
+  const notifiers: Notifier[] = visibleNotifiers.map((n) => {
     if (n.type === ReceiverTypes.OnCall) {
       return {
         dto: extendOnCallNotifierFeatures(n),

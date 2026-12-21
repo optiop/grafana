@@ -75,11 +75,9 @@ describe('RecentQueriesModal', () => {
     expect(screen.getByRole('tab', { name: /recent queries/i })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('renders Saved queries tab as disabled', async () => {
+  it('does not advertise saved queries, a Grafana Cloud feature', async () => {
     await renderModal(defaultProps);
-    const savedTab = screen.getByRole('tab', { name: /saved queries/i });
-    expect(savedTab).toBeInTheDocument();
-    expect(savedTab).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('tab', { name: /saved queries/i })).not.toBeInTheDocument();
   });
 
   it('calls onSelectQuery with all queries from the entry when selected', async () => {

@@ -110,16 +110,9 @@ describe('enrichConfigItems', () => {
         text: 'Documentation',
       })
     );
-    expect(helpNode.children).toContainEqual(
-      expect.objectContaining({
-        text: 'Support',
-      })
-    );
-    expect(helpNode.children).toContainEqual(
-      expect.objectContaining({
-        text: 'Community',
-      })
-    );
+    // Telopi: no links to Grafana Labs' sales page and forum
+    expect(helpNode.children).not.toContainEqual(expect.objectContaining({ text: 'Support' }));
+    expect(helpNode.children).not.toContainEqual(expect.objectContaining({ text: 'Community' }));
     expect(helpNode.children).toContainEqual(
       expect.objectContaining({
         text: 'Keyboard shortcuts',

@@ -2,7 +2,6 @@ import { PanelPlugin } from '@grafana/data';
 import { t } from '@grafana/i18n';
 
 import { NewsPanel } from './NewsPanel';
-import { DEFAULT_FEED_URL } from './constants';
 import { type Options, defaultOptions } from './panelcfg.gen';
 
 export const plugin = new PanelPlugin<Options>(NewsPanel).setPanelOptions((builder) => {
@@ -14,7 +13,7 @@ export const plugin = new PanelPlugin<Options>(NewsPanel).setPanelOptions((build
       category,
       description: t('news.description-url', 'Supports RSS and Atom feeds'),
       settings: {
-        placeholder: DEFAULT_FEED_URL,
+        placeholder: 'https://example.com/feed.xml',
       },
       defaultValue: defaultOptions.feedUrl,
     })

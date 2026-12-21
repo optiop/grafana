@@ -1,7 +1,7 @@
 import { t, Trans } from '@grafana/i18n';
 import { Alert, Stack, Text, TextLink } from '@grafana/ui';
 
-import { ANNOUNCEMENT_BANNER_DOCS_URL, GIT_SYNC_DOCS_URL } from '../constants';
+import { GIT_SYNC_DOCS_URL } from '../constants';
 
 interface GitSyncLimitationsAlertProps {
   /**
@@ -15,7 +15,7 @@ interface GitSyncLimitationsAlertProps {
 /**
  * Warning shown before starting a Git Sync migration. Shared between the
  * onboarding wizard and the Migrate to GitOps tool so both surface the same
- * limitations and the advice to enable the announcement banner.
+ * limitations.
  */
 export function GitSyncLimitationsAlert({ syncTarget }: GitSyncLimitationsAlertProps) {
   return (
@@ -72,16 +72,7 @@ export function GitSyncLimitationsAlert({ syncTarget }: GitSyncLimitationsAlertP
             </>
           )}
         </ul>
-        <Text color="secondary" variant="bodySmall">
-          <Trans i18nKey="provisioning.wizard.alert-point-4">
-            Enterprise instance administrators can display an announcement banner to notify users that migration is in
-            progress. See{' '}
-            <TextLink external variant="bodySmall" href={ANNOUNCEMENT_BANNER_DOCS_URL}>
-              this guide
-            </TextLink>{' '}
-            for step-by-step instructions.
-          </Trans>
-        </Text>
+        {/* Telopi: no tip about the announcement banner, a Grafana Enterprise feature (PLT-346) */}
       </Stack>
     </Alert>
   );

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { store } from '@grafana/data';
 import { t, Trans } from '@grafana/i18n';
 import { Alert, Button } from '@grafana/ui';
+import { isOnPrem } from 'app/core/utils/isOnPrem';
 
 import { isFreeTierLicense } from '../../provisioning/utils/isFreeTierLicense';
 import { type ResourceStatus, useQuotaLimits } from '../hooks/useQuotaLimits';
@@ -62,11 +63,13 @@ export function QuotaLimitBanner() {
     window.open(QUOTA_EXTENSION_URL, '_blank');
   };
 
-  const extensionAction = isPaying ? (
-    <Button variant="primary" onClick={handleRequestExtension}>
-      {t('browse-dashboards.quota-banner.request-extension', 'Request quota extension')}
-    </Button>
-  ) : undefined;
+  // Telopi: quota extensions are sold for Grafana Cloud only (PLT-346)
+  const extensionAction =
+    isPaying && !isOnPrem() ? (
+      <Button variant="primary" onClick={handleRequestExtension}>
+        {t('browse-dashboards.quota-banner.request-extension', 'Request quota extension')}
+      </Button>
+    ) : undefined;
 
   return (
     <>

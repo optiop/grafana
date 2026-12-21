@@ -30,7 +30,7 @@ describe('buildCategories', () => {
   const categories = buildCategories(plugins);
 
   it('should group plugins into categories and remove empty categories', () => {
-    expect(categories.length).toBe(4);
+    expect(categories.length).toBe(3);
     expect(categories[0].title).toBe('Time series databases');
     expect(categories[0].plugins.length).toBe(2);
     expect(categories[1].title).toBe('Logging & document databases');
@@ -40,21 +40,8 @@ describe('buildCategories', () => {
     expect(categories[1].plugins[0].id).toBe('loki');
   });
 
-  it('should add phantom plugin for Grafana cloud', () => {
-    expect(categories[2].title).toBe('Cloud');
-    expect(categories[2].plugins.length).toBe(2);
-    expect(categories[2].plugins[1].id).toBe('gcloud');
-  });
-
-  it('should set module to phantom on phantom plugins', () => {
-    expect(categories[3].plugins[0].module).toBe('phantom');
-  });
-
-  it('should add enterprise phantom plugins', () => {
-    const enterprisePluginsCategory = categories[3];
-    expect(enterprisePluginsCategory.title).toBe('Enterprise plugins');
-    expect(enterprisePluginsCategory.plugins.length).toBe(32);
-    expect(enterprisePluginsCategory.plugins[0].name).toBe('Adobe Analytics');
-    expect(enterprisePluginsCategory.plugins[enterprisePluginsCategory.plugins.length - 1].name).toBe('Zendesk');
+  it('should not advertise Grafana Cloud or Enterprise with phantom plugins', () => {
+    const ids = categories.flatMap((category) => category.plugins.map((plugin) => plugin.id));
+    expect(ids.sort()).toEqual(plugins.map((plugin) => plugin.id).sort());
   });
 });

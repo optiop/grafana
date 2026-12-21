@@ -118,6 +118,9 @@ export function buildCategories(plugins: DataSourcePluginMeta[]): DataSourcePlug
       }
     }
 
+    // Telopi: phantom plugins are adverts for Grafana Cloud and Enterprise, not installable here (PLT-346)
+    category.plugins = category.plugins.filter((plugin) => plugin.module !== 'phantom');
+
     sortPlugins(category.plugins);
   }
 

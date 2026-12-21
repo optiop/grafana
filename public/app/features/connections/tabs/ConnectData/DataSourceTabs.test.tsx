@@ -173,19 +173,14 @@ describe('DataSourceEditTabs', () => {
     setDatasourcePluginMetas({});
   });
 
-  it('should render Permissions and Insights tabs', async () => {
+  it('should not advertise Permissions, Insights and Cache tabs', async () => {
     const path = ROUTES.DataSourcesEdit.replace(':uid', mockDatasources[0].uid);
     renderPage(path);
 
-    const permissionsTab = await screen.findByTestId('data-testid Tab Permissions');
-    expect(permissionsTab).toBeInTheDocument();
-    expect(permissionsTab).toHaveTextContent('Permissions');
-    expect(permissionsTab).toHaveAttribute('href', '/connections/datasources/edit/x/permissions');
-
-    const insightsTab = screen.getByTestId('data-testid Tab Insights');
-    expect(insightsTab).toBeInTheDocument();
-    expect(insightsTab).toHaveTextContent('Insights');
-    expect(insightsTab).toHaveAttribute('href', '/connections/datasources/edit/x/insights');
+    expect(await screen.findByTestId('data-testid Tab Settings')).toBeInTheDocument();
+    expect(screen.queryByTestId('data-testid Tab Permissions')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('data-testid Tab Insights')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('data-testid Tab Cache')).not.toBeInTheDocument();
   });
 
   describe('with appSubUrl', () => {
@@ -209,8 +204,8 @@ describe('DataSourceEditTabs', () => {
       const path = ROUTES.DataSourcesEdit.replace(':uid', mockDatasources[0].uid);
       renderPage(path);
 
-      const permissionsTab = await screen.findByTestId('data-testid Tab Permissions');
-      expect(permissionsTab).toHaveAttribute('href', '/grafana/connections/datasources/edit/x/permissions');
+      const settingsTab = await screen.findByTestId('data-testid Tab Settings');
+      expect(settingsTab).toHaveAttribute('href', '/grafana/connections/datasources/edit/x/');
     });
   });
 });

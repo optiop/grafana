@@ -386,17 +386,17 @@ describe('GrafanaReceiverForm', () => {
   });
 
   describe('OnCall contact point', () => {
-    it('OnCall contact point should be disabled if OnCall integration is not enabled', async () => {
+    it('OnCall contact point should not be offered if OnCall integration is not enabled', async () => {
       disablePlugin(SupportedPlugin.OnCall);
 
-      renderWithProvider(<GrafanaReceiverForm />);
+      const { user } = renderWithProvider(<GrafanaReceiverForm />);
 
       await waitFor(() => expect(ui.loadingIndicator.query()).not.toBeInTheDocument());
 
-      await clickSelectOption(ui.typeSelector.get(), 'Grafana IRM');
-      // Clicking on a disable element shouldn't change the form value. email is the default value
-      // eslint-disable-next-line testing-library/no-node-access
-      expect(ui.integrationType.get().closest('form')).toHaveFormValues({ 'items.0.type': 'email' });
+      await user.click(byRole('combobox').get(ui.typeSelector.get()));
+      expect(await screen.findByText('Alertmanager')).toBeInTheDocument();
+      expect(screen.queryByText('Grafana IRM')).not.toBeInTheDocument();
+      await user.keyboard('{Escape}');
 
       await clickSelectOption(ui.typeSelector.get(), 'Alertmanager');
       // eslint-disable-next-line testing-library/no-node-access

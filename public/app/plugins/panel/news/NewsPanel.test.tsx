@@ -6,7 +6,6 @@ import { RefreshEvent } from '@grafana/runtime';
 import { getPanelProps } from '../test-utils';
 
 import { NewsPanel } from './NewsPanel';
-import { DEFAULT_FEED_URL } from './constants';
 import { defaultOptions, type Options } from './panelcfg.gen';
 import { useNewsFeed } from './useNewsFeed';
 
@@ -29,7 +28,10 @@ function setFeedState(state: Partial<FeedState>, getNews = jest.fn()) {
 }
 
 function renderNewsPanel(optionsOverrides?: Partial<Options>, eventBus = new EventBusSrv()) {
-  const props = getPanelProps<Options>({ ...defaultOptions, ...optionsOverrides }, { eventBus });
+  const props = getPanelProps<Options>(
+    { ...defaultOptions, feedUrl: 'https://example.com/feed.xml', ...optionsOverrides },
+    { eventBus }
+  );
   return render(<NewsPanel {...props} />);
 }
 
@@ -73,12 +75,20 @@ describe('NewsPanel', () => {
     expect(screen.getAllByTestId('news-item')).toHaveLength(3);
   });
 
-  it('fetches news on mount and defaults to the Grafana blog feed', () => {
+  it('asks for a feed URL instead of showing the Grafana blog feed', () => {
+    const getNews = setFeedState({ value: [{}] as unknown as FeedState['value'] });
+
+    renderNewsPanel({ feedUrl: undefined });
+
+    expect(screen.getByText('Set the URL of an RSS or Atom feed in the panel options.')).toBeInTheDocument();
+    expect(getNews).not.toHaveBeenCalled();
+  });
+
+  it('fetches news on mount', () => {
     const getNews = setFeedState({ value: [] as unknown as FeedState['value'] });
 
     renderNewsPanel();
 
-    expect(useNewsFeedMock).toHaveBeenCalledWith(DEFAULT_FEED_URL);
     expect(getNews).toHaveBeenCalled();
   });
 

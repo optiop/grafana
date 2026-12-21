@@ -58,6 +58,24 @@ describe('Plugins/Helpers', () => {
       expect(mergedIds).toContain('plugin-4');
     });
 
+    test('lists paid plugins only when they are installed', () => {
+      const merged = mergeLocalsAndRemotes({
+        local: [
+          getLocalPluginMock({ id: 'enterprise-installed' }),
+          getLocalPluginMock({ id: 'marketplace-installed' }),
+        ],
+        remote: [
+          getRemotePluginMock({ slug: 'enterprise-installed', status: RemotePluginStatus.Enterprise }),
+          getRemotePluginMock({ slug: 'enterprise', status: RemotePluginStatus.Enterprise }),
+          getRemotePluginMock({ slug: 'marketplace-installed', versionDistributionType: 'marketplace' }),
+          getRemotePluginMock({ slug: 'marketplace', versionDistributionType: 'marketplace' }),
+          getRemotePluginMock({ slug: 'free' }),
+        ],
+      });
+
+      expect(merged.map(({ id }) => id)).toEqual(['enterprise-installed', 'marketplace-installed', 'free']);
+    });
+
     test('merges all plugins with their counterpart (if available)', () => {
       const merged = mergeLocalsAndRemotes({ local: localPlugins, remote: remotePlugins });
       const findMerged = (mergedId: string) => merged.find(({ id }) => id === mergedId);
