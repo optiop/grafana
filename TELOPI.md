@@ -45,6 +45,9 @@ The menu has no Starred entry (PLT-343): `starred` is in `NON_MENU_NAV_IDS`
 (`public/app/core/components/AppChrome/MegaMenu/utils.ts`). People can still
 star a dashboard and find it under Dashboards, with the Starred filter.
 `telopiMenu.test.tsx` beside it fails when an upgrade brings the entry back.
+The ⌘K search leaves it out too: `useStaticActions`
+(`public/app/features/commandPalette/actions/staticActions.ts`), checked in
+`staticActions.test.tsx`. It still finds starred dashboards by name.
 
 ## No adverts
 

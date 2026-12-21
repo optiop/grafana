@@ -189,3 +189,21 @@ describe('useStaticActions - new notebook action', () => {
     expect(result.current.some((action) => action.name === 'New notebook')).toBe(false);
   });
 });
+
+// Telopi (PLT-343): fails when an upgrade brings Starred back to the search.
+describe('useStaticActions - Telopi', () => {
+  it('does not list Starred or what is under it', () => {
+    const { result } = renderStaticActions([
+      {
+        id: 'starred',
+        text: 'Starred',
+        url: '/dashboards?starred',
+        children: [{ id: 'starred/abc', text: 'My dashboard', url: '/d/abc' }],
+      },
+      { id: 'dashboards/browse', text: 'Dashboards', url: '/dashboards' },
+    ]);
+    const ids = result.current.map((action) => action.id);
+    expect(ids).toContain('navModel.dashboards/browse');
+    expect(ids.filter((id) => id.includes('starred'))).toEqual([]);
+  });
+});
