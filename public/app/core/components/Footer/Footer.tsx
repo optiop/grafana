@@ -27,6 +27,13 @@ export let getFooterLinks = (): FooterLink[] => {
   ];
 };
 
+// Telopi: the exact source this build was made from (optiop/grafana). A visitor who may not
+// see the version gets no commit, and lands on the repository.
+export function getSourceUrl(): string {
+  const { commit } = config.buildInfo;
+  return `https://github.com/optiop/grafana${commit ? `/tree/${commit}` : ''}`;
+}
+
 function getVersionMeta(version: string) {
   const isBeta = version.includes('-beta');
 
@@ -60,10 +67,7 @@ function getVersionLinks(hideEdition?: boolean): FooterLink[] {
     target: '_blank',
     id: 'version',
     text: buildInfo.versionString,
-    // Telopi: link to the exact source this build was made from (optiop/grafana).
-    url: hasReleaseNotes
-      ? `https://github.com/optiop/grafana${buildInfo.commit ? `/tree/${buildInfo.commit}` : ''}`
-      : undefined,
+    url: hasReleaseNotes ? getSourceUrl() : undefined,
   });
 
   if (buildInfo.hasUpdate) {

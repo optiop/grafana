@@ -169,6 +169,8 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE }}
+          # latest only by the rule below, never because of a release tag.
+          flavor: latest=false
           tags: |
             type=sha,prefix=sha-
             type=ref,event=branch

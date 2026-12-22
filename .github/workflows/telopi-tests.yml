@@ -1,0 +1,85 @@
+---
+# Tests what Telopi changed in Grafana, so that taking in an upstream release
+# cannot silently bring back the adverts, the "More apps" section or Starred,
+# or remove the link to our source (TELOPI.md). telopi-image.yml builds the image and runs no tests; upstream's
+# own test workflows are removed on telopi-* branches.
+#
+# A new Telopi change gets a test, and its file or folder is added here.
+name: Telopi tests
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: ['telopi-[0-9]*']
+  pull_request:
+    branches: ['telopi-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: ./.github/actions/setup-node
+
+      - name: Install dependencies
+        uses: ./.github/actions/yarn-install
+
+      # Each argument is a pattern; jest runs every test file it matches.
+      - name: Test Telopi's changes
+        run: |
+          yarn jest --ci --maxWorkers=3 \
+            public/app/core/components/AppChrome/MegaMenu \
+            public/app/features/admin/telopi \
+            public/app/features/alerting/unified/components/receivers/form/GrafanaReceiverForm \
+            public/app/features/browse-dashboards/components/QuotaLimitBanner \
+            public/app/features/commandPalette/actions/staticActions \
+            public/app/features/connections/tabs/ConnectData/DataSourceTabs \
+            public/app/features/dashboard-scene/solo \
+            public/app/features/dashboard/components/PublicDashboard \
+            public/app/features/datasources/state/buildCategories \
+            public/app/features/explore/RecentQueries \
+            public/app/features/plugins/admin/helpers \
+            public/app/features/plugins/admin/pages/PluginDetails \
+            public/app/features/provisioning/Shared/GitSyncLimitationsAlert \
+            public/app/plugins/panel/news \
+            packages/grafana-ui/src/components/PageLoader
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: ./.github/actions/setup-go
+        with:
+          # The build cache (about 5 GB) would push the image build's own
+          # cache out of the repository's 10 GB.
+          cache-build: 'false'
+
+      - name: Test Telopi's changes
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          go test -vet=off -short -timeout=30m \
+            ./pkg/services/navtree/navtreeimpl/... \
+            ./pkg/services/licensing/... \
+            ./pkg/middleware
