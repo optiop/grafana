@@ -93,7 +93,7 @@ Release by tagging the branch: `git tag v13.3.2-telopi.1 && git push origin v13.
 |---------|------------|
 | push to `telopi-X.Y` | `sha-<short>`, `telopi-X.Y`, plus `latest` on the default branch |
 | tag `vX.Y.Z-telopi.N` | `X.Y.Z-telopi.N`, `sha-<short>` |
-| pull request to `telopi-X.Y` | build + smoke test only, nothing pushed |
+| pull request to `telopi-X.Y` | build + smoke test only, nothing pushed; `telopi-tests.yml` runs the tests of what Telopi changed |
 | manual (Actions → Run workflow) | build + smoke test; tick *push* to publish |
 
 Only the release branches `telopi-X.Y` publish on push. Work on any other
@@ -111,17 +111,35 @@ git remote add upstream https://github.com/grafana/grafana.git
 git fetch upstream --tags
 ```
 
-**Patch release** (e.g. 13.3.2 → 13.3.3), on the same branch:
+Grafana publishes a patch release about every two weeks, for every supported
+minor, and most carry security fixes: take each one in within a week, sooner
+when an advisory
+([list](https://grafana.com/security/security-advisories/)) applies to us.
+A minor is supported for nine months, so move to a newer one at least every
+second time.
+
+**Patch release** (e.g. 13.3.2 → 13.3.3), as a pull request:
 
 ```sh
-git checkout telopi-13.3
-git merge v13.3.3
-git rm -r --quiet $(git ls-files .github/workflows | grep -v '/telopi-') 2>/dev/null; git commit --no-edit
-git push origin telopi-13.3          # builds sha-… for stage
-git tag v13.3.3-telopi.1 && git push origin v13.3.3-telopi.1
+git checkout -b grafana-13.3.4 origin/telopi-13.3
+git merge v13.3.4
+git push origin grafana-13.3.4       # then open a pull request into telopi-13.3
 ```
 
-If the merge stops on conflicts in `.github/workflows/`, resolve them with the same `git rm` line.
+- **Merge that pull request with a merge commit, never squash or rebase**
+  (`gh pr merge --merge`). The merge commit is what tells git which upstream
+  release the branch contains; without it the next patch release conflicts
+  with this one. Telopi's own pull requests are squashed as usual.
+- `telopi-tests.yml` fails when the release undoes a Telopi change;
+  `telopi-image.yml` builds and smoke-tests the image.
+- If the merge stops on conflicts in `.github/workflows/`, or adds workflows:
+  `git rm -r --quiet $(git ls-files .github/workflows | grep -v '/telopi-')`,
+  then commit.
+- After the merge, try the `sha-…` image on stage, then tag:
+  `git tag v13.3.4-telopi.1 && git push origin v13.3.4-telopi.1`.
+
+13.3.3 was taken in this way (PLT-310): no conflict, because none of the
+files Telopi changes were changed upstream.
 
 **Minor/major release** (e.g. → 13.4.0), on a new branch:
 
@@ -133,3 +151,22 @@ git push origin telopi-13.4          # then make it the default branch on GitHub
 ```
 
 Keep Telopi changes small and isolated (assets, config, plugins) so upgrades stay cheap.
+
+## Licence and name
+
+Grafana is AGPL-3.0, and so is this fork. Telopi changes it and lets customers
+use it over the network, so the licence asks for these, and they must stay:
+
+- **The source of what runs is public**: this repository, one commit per image
+  (`sha-…`). Never deploy an image built from a commit that is not pushed here.
+- **Every user can find it from inside Grafana**: the version in the help menu
+  and footer links to the image's exact commit, and "Open Source" to this
+  repository's licence. The second is there even when the version is hidden
+  (`auth.anonymous.hide_version`).
+- **Changes are marked as ours**: this file lists them, the git history dates
+  them. `LICENSE`, `NOTICE.md` and copyright lines stay as they are.
+
+The licence does not cover Grafana Labs' trademarks
+([policy](https://grafana.com/trademark-policy/)): a changed Grafana may not
+carry their logo or name as its own. "Grafana vX.Y.Z" in the help menu says
+what Telopi is built on and is not the product's name.
