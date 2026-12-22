@@ -147,11 +147,11 @@ files Telopi changes were changed upstream.
 ```sh
 git checkout -b telopi-13.4 v13.4.0
 git rm -r --quiet .github/workflows && git commit -m "Remove upstream Grafana CI workflows"
-git cherry-pick $(git rev-list --reverse --first-parent --no-merges <workflow-removal commit>..origin/telopi-13.3)
+git cherry-pick $(git rev-list --reverse --no-merges <workflow-removal commit>..origin/telopi-13.3 ^v13.3.3)
 git push origin telopi-13.4          # then make it the default branch on GitHub
 ```
 
-The `--no-merges` leaves out the upstream patch releases, which 13.4 has already.
+`^v13.3.3`, the last patch release taken in, leaves out upstream's own commits.
 A conflict solved inside one of those merges has to be solved again.
 
 Keep Telopi changes small and isolated (assets, config, plugins) so upgrades stay cheap.
