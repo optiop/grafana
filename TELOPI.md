@@ -23,7 +23,18 @@ Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi
 | `public/app/core/components/Branding/Branding.tsx` | Logo, app title `Telopi`, login title, login background |
 | `pkg/api/index.go` | Tab title, favicon and loading logo served by the backend |
 | `public/views/index.html`, `public/views/error.html` | Mask icon colour and loader/error texts |
+| `public/img/grafana_icon.svg`, `public/img/icons/mono/grafana.svg` | Grafana's icon, replaced by Telopi's mark under the same names, so every place that draws it changes at once |
+| `public/app/features/dashboard/components/PublicDashboard/`, `public/app/features/dashboard-scene/solo/SoloPanelPageLogo.tsx` | "Powered by Telopi" on shared, full screen (kiosk) and embedded dashboards |
+| `pkg/services/contexthandler/model/model.go`, `pkg/middleware/recovery.go` | Tab title of the error page |
+| `public/views/swagger.html`, `public/img/browserconfig.xml` | Title and icons of the API page (`/swagger`), Windows tile |
 | `public/app/core/components/Footer/Footer.tsx` | Version link points to this build's commit in `optiop/grafana` |
+
+Not changed, and why (PLT-351): Grafana's emails (tenants' Grafanas have no
+mail server set, so none is sent), names of Grafana's own functions in texts
+("Grafana-managed alert rules"), its cartoon character on "not found" and
+empty pages, which needs a new drawing first, and "Grafana vX.Y.Z" with
+Grafana's icon under Slack and Discord messages of Grafana's own contact points,
+which comes from the library `grafana/alerting`.
 
 The version shown in the help menu stays "Grafana vX.Y.Z" on purpose: Telopi is built on Grafana (AGPL-3.0).
 
@@ -68,6 +79,7 @@ here. The rest is removed in the source, each place marked `Telopi:`:
 | `public/app/features/explore/RecentQueries/RecentQueriesModal.tsx` | Disabled "Saved queries" tab with a Cloud badge |
 | `public/app/features/browse-dashboards/components/QuotaLimitBanner.tsx` | "Request quota extension" button |
 | `public/app/features/provisioning/Shared/GitSyncLimitationsAlert.tsx` | Tip about an Enterprise-only banner |
+| `public/img/alerting/at_a_glance_dark.svg`, `at_a_glance_light.svg` | Grafana OnCall's logo in the picture on the Alerting page, now a bell |
 | `public/app/plugins/panel/news/` | Grafana Labs blog as the News panel's default feed |
 
 `public/app/features/admin/telopiAdverts.test.tsx` fails when an upgrade brings

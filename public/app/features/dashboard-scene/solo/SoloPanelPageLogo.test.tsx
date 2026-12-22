@@ -15,9 +15,7 @@ jest.mock('@grafana/ui', () => ({
   useStyles2: (fn: (theme: GrafanaTheme2) => Record<string, unknown>) => mockUseStyles2(fn),
 }));
 
-// Mock the logo images for dark and light modes
-jest.mock('img/grafana_text_logo_dark.svg', () => 'grafana-text-logo-dark.svg');
-jest.mock('img/grafana_text_logo_light.svg', () => 'grafana-text-logo-light.svg');
+jest.mock('img/telopi_icon.svg', () => 'telopi-icon.svg');
 
 // Mock ResizeObserver
 global.ResizeObserver = jest.fn().mockImplementation((callback) => {
@@ -125,7 +123,7 @@ describe('SoloPanelPageLogo', () => {
     render(<SoloPanelPageLogo containerRef={containerRef} isHovered={false} hideLogo={undefined} />);
 
     expect(screen.getByText('Powered by')).toBeInTheDocument();
-    expect(screen.getByAltText('Grafana')).toBeInTheDocument();
+    expect(screen.getByText('Telopi')).toBeInTheDocument();
   });
 
   it('should hide logo when isHovered is true', () => {
@@ -172,66 +170,18 @@ describe('SoloPanelPageLogo', () => {
 
     // The logo should be visible
     expect(screen.getByText('Powered by')).toBeInTheDocument();
-    expect(screen.getByAltText('Grafana')).toBeInTheDocument();
+    expect(screen.getByText('Telopi')).toBeInTheDocument();
   });
 
-  it('should use dark logo in dark theme', () => {
-    const containerRef = createRef<HTMLDivElement>();
-    const mockDiv = document.createElement('div');
-    mockDiv.getBoundingClientRect = jest.fn(() => ({
-      width: 800,
-      height: 600,
-      top: 0,
-      left: 0,
-      bottom: 600,
-      right: 800,
-      x: 0,
-      y: 0,
-      toJSON: jest.fn(),
-    }));
-    assignMockDivToRef(containerRef, mockDiv);
+  it.each([true, false])("shows Telopi's mark, never Grafana's logo (dark theme: %s)", (isDark) => {
+    mockUseTheme2.mockReturnValue({ ...mockTheme, isDark });
 
-    mockUseTheme2.mockReturnValue({
-      ...mockTheme,
-      isDark: true,
-    });
+    const { container } = render(
+      <SoloPanelPageLogo containerRef={createRef<HTMLDivElement>()} isHovered={false} hideLogo={undefined} />
+    );
 
-    render(<SoloPanelPageLogo containerRef={containerRef} isHovered={false} hideLogo={undefined} />);
-
-    const logo = screen.getByAltText('Grafana');
-    expect(logo).toHaveAttribute('src', 'grafana-text-logo-light.svg');
-  });
-
-  it('should use correct logo based on theme', () => {
-    const containerRef = createRef<HTMLDivElement>();
-    const mockDiv = document.createElement('div');
-    mockDiv.getBoundingClientRect = jest.fn(() => ({
-      width: 800,
-      height: 600,
-      top: 0,
-      left: 0,
-      bottom: 600,
-      right: 800,
-      x: 0,
-      y: 0,
-      toJSON: jest.fn(),
-    }));
-    assignMockDivToRef(containerRef, mockDiv);
-
-    // The beforeEach sets isDark: false by default, so this should work
-    // But the previous test might have changed it, so let's ensure it's reset
-    mockUseTheme2.mockClear();
-    mockUseTheme2.mockReturnValue({
-      ...mockTheme,
-      isDark: false,
-    });
-
-    render(<SoloPanelPageLogo containerRef={containerRef} isHovered={false} hideLogo={undefined} />);
-
-    const logo = screen.getByAltText('Grafana');
-    // Verify logo is rendered (the exact src depends on theme, which is tested in other tests)
-    expect(logo).toBeInTheDocument();
-    expect(logo).toHaveAttribute('src');
+    expect(container.querySelector('img')).toHaveAttribute('src', 'telopi-icon.svg');
+    expect(screen.queryByText(/grafana/i)).not.toBeInTheDocument();
   });
 
   it('should apply scaling styles based on container dimensions', () => {

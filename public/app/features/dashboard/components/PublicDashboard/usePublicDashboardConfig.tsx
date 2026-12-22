@@ -2,14 +2,11 @@ import { css } from '@emotion/css';
 import * as React from 'react';
 
 import { type GrafanaTheme2 } from '@grafana/data';
-import { useStyles2, useTheme2 } from '@grafana/ui';
-import grafanaTextLogoDarkSvg from 'img/grafana_text_logo_dark.svg';
-import grafanaTextLogoLightSvg from 'img/grafana_text_logo_light.svg';
+import { useStyles2 } from '@grafana/ui';
 
-const FOOTER_URL = 'https://grafana.com/?src=grafananet&cnt=public-dashboards';
-const GRAFANA_LOGO_LIGHT_URL = grafanaTextLogoLightSvg;
-const GRAFANA_LOGO_DARK_URL = grafanaTextLogoDarkSvg;
-const GRAFANA_LOGO_DEFAULT_VALUE = 'grafana-logo';
+// Telopi: the footer names and links to Telopi (PLT-351). DashboardBrandingFooter draws the logo.
+export const FOOTER_URL = 'https://telopi.com';
+export const DEFAULT_LOGO_TOKEN = 'grafana-logo';
 
 export interface PublicDashboardCfg {
   footerHide: boolean;
@@ -19,13 +16,12 @@ export interface PublicDashboardCfg {
   headerLogoHide: boolean;
 }
 const useGetConfig = (cfg?: PublicDashboardCfg) => {
-  const theme = useTheme2();
   const styles = useStyles2(getStyles);
 
   const { footerHide, footerText, footerLink, footerLogo, headerLogoHide } = cfg || {
     footerHide: false,
     footerText: 'Powered by',
-    footerLogo: GRAFANA_LOGO_DEFAULT_VALUE,
+    footerLogo: DEFAULT_LOGO_TOKEN,
     footerLink: FOOTER_URL,
     headerLogoHide: false,
   };
@@ -33,12 +29,7 @@ const useGetConfig = (cfg?: PublicDashboardCfg) => {
   return {
     footerHide,
     footerText: <span className={styles.text}>{footerText}</span>,
-    footerLogo:
-      footerLogo === GRAFANA_LOGO_DEFAULT_VALUE
-        ? theme.isDark
-          ? GRAFANA_LOGO_LIGHT_URL
-          : GRAFANA_LOGO_DARK_URL
-        : footerLogo,
+    footerLogo,
     footerLink,
     headerLogoHide,
   };
