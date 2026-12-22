@@ -23,7 +23,7 @@ Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi
 | `public/app/core/components/Branding/Branding.tsx` | Logo, app title `Telopi`, login title, login background |
 | `pkg/api/index.go` | Tab title, favicon and loading logo served by the backend |
 | `public/views/index.html`, `public/views/error.html` | Mask icon colour and loader/error texts |
-| `public/img/grafana_icon.svg`, `public/img/icons/mono/grafana.svg` | Grafana's icon, replaced by Telopi's mark under the same names, so every place that draws it changes at once |
+| `public/img/grafana_icon.svg`, `public/img/icons/mono/grafana.svg`, `packages/grafana-ui/src/components/PageLoader/grafana_icon.svg` | Grafana's icon, replaced by Telopi's mark under the same names, so every place that draws it changes at once |
 | `public/app/features/dashboard/components/PublicDashboard/`, `public/app/features/dashboard-scene/solo/SoloPanelPageLogo.tsx` | "Powered by Telopi" on shared, full screen (kiosk) and embedded dashboards |
 | `pkg/services/contexthandler/model/model.go`, `pkg/middleware/recovery.go` | Tab title of the error page |
 | `public/views/swagger.html`, `public/img/browserconfig.xml` | Title and icons of the API page (`/swagger`), Windows tile |
@@ -79,7 +79,8 @@ here. The rest is removed in the source, each place marked `Telopi:`:
 | `public/app/features/explore/RecentQueries/RecentQueriesModal.tsx` | Disabled "Saved queries" tab with a Cloud badge |
 | `public/app/features/browse-dashboards/components/QuotaLimitBanner.tsx` | "Request quota extension" button |
 | `public/app/features/provisioning/Shared/GitSyncLimitationsAlert.tsx` | Tip about an Enterprise-only banner |
-| `public/img/alerting/at_a_glance_dark.svg`, `at_a_glance_light.svg` | Grafana OnCall's logo in the picture on the Alerting page, now a bell |
+| `public/img/alerting/at_a_glance_dark.svg`, `at_a_glance_light.svg` | Grafana OnCall's logo, and the link to its product page, in the picture on the Alerting page, now a bell |
+| `public/app/core/components/PageNotFound/EntityNotFound.tsx` | "Community Help" button on "not found" pages |
 | `public/app/plugins/panel/news/` | Grafana Labs blog as the News panel's default feed |
 
 `public/app/features/admin/telopiAdverts.test.tsx` fails when an upgrade brings

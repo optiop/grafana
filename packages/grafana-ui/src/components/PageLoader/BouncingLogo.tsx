@@ -11,9 +11,9 @@ export function BouncingLogo() {
   const styles = useStyles2(getStyles);
   const { AppLogo } = useBranding();
 
-  // Use the branded logo supplied by the host app, falling back to the default Grafana icon.
+  // Use the branded logo supplied by the host app, falling back to the default Telopi icon.
   // This lets the loader pick up custom branding without the caller knowing.
-  const logo = AppLogo ? <AppLogo /> : <img src={grafanaIconSvg} alt="Grafana" />;
+  const logo = AppLogo ? <AppLogo /> : <img src={grafanaIconSvg} alt="Telopi" />;
 
   return (
     <div className={styles.bounce}>
