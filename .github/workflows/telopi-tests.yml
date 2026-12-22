@@ -48,10 +48,14 @@ jobs:
             public/app/features/browse-dashboards/components/QuotaLimitBanner \
             public/app/features/commandPalette/actions/staticActions \
             public/app/features/connections/tabs/ConnectData/DataSourceTabs \
+            public/app/features/dashboard-scene/pages/DashboardScenePage.test \
+            public/app/features/dashboard-scene/scene/PanelMenuBehavior \
             public/app/features/dashboard-scene/solo \
             public/app/features/dashboard/components/PublicDashboard \
             public/app/features/datasources/state/buildCategories \
             public/app/features/explore/RecentQueries \
+            public/app/features/plugins/admin/components/PluginDetailsPanel \
+            public/app/features/plugins/admin/components/telopiSignature \
             public/app/features/plugins/admin/helpers \
             public/app/features/plugins/admin/pages/PluginDetails \
             public/app/features/provisioning/Shared/GitSyncLimitationsAlert \
@@ -83,3 +87,4 @@ jobs:
             ./pkg/services/navtree/navtreeimpl/... \
             ./pkg/services/licensing/... \
             ./pkg/middleware
+          go test -vet=off -short -timeout=10m -run Telopi ./pkg/setting

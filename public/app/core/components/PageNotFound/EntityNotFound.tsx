@@ -26,16 +26,7 @@ export function EntityNotFound({ entity = 'Page' }: Props) {
             <LinkButton icon="arrow-left" href="/">
               <Trans i18nKey="entity-not-found.home-link">Back to Home</Trans>
             </LinkButton>
-
-            <LinkButton
-              icon="question-circle"
-              href="https://community.grafana.com"
-              target="_blank"
-              rel="noreferrer"
-              variant="secondary"
-            >
-              <Trans i18nKey="entity-not-found.community-link">Community Help</Trans>
-            </LinkButton>
+            {/* Telopi: no link to Grafana's community (PLT-346, PLT-351). */}
           </Stack>
         }
       >

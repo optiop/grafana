@@ -4,6 +4,7 @@ import { PluginType, type DataSourceSettings } from '@grafana/data';
 import { GrafanaEdition } from '@grafana/data/internal';
 import { config } from '@grafana/runtime';
 import { getFooterLinks } from 'app/core/components/Footer/Footer';
+import { EntityNotFound } from 'app/core/components/PageNotFound/EntityNotFound';
 import IRMCard from 'app/features/alerting/unified/home/IRMCard';
 import SyntheticMonitoringCard from 'app/features/alerting/unified/home/SyntheticMonitoringCard';
 import { CloudInfoBox as DataSourceCloudInfoBox } from 'app/features/datasources/components/CloudInfoBox';
@@ -80,6 +81,13 @@ describe('Telopi shows no Grafana Labs adverts', () => {
 
     expect(screen.getByText('server stats')).toBeInTheDocument();
     expect(screen.queryByText(/enterprise|free trial/i)).not.toBeInTheDocument();
+  });
+
+  it("does not send people to Grafana's community from a page that is not found", () => {
+    render(<EntityNotFound />);
+
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Back to Home' })).toBeInTheDocument();
   });
 
   it('links only to the documentation in the footer and help menu', () => {

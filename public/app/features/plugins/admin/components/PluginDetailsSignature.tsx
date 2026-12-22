@@ -5,6 +5,7 @@ import { selectors } from '@grafana/e2e-selectors';
 import { Trans, t } from '@grafana/i18n';
 import { Alert, TextLink } from '@grafana/ui';
 
+import { isTelopiPlugin } from '../helpers';
 import { type CatalogPlugin } from '../types';
 
 type Props = {
@@ -19,7 +20,8 @@ export function PluginDetailsSignature({ className, plugin }: Props): React.Reac
   const isDisabled = plugin.isDisabled && isDisabledDueTooSignatureError(plugin.error);
 
   // The basic information is already available in the header
-  if (isSignatureValid || isCore || isDisabled) {
+  // Telopi: nor for our own plugins, which are unsigned on purpose (PLT-351)
+  if (isSignatureValid || isCore || isDisabled || isTelopiPlugin(plugin.id)) {
     return null;
   }
 

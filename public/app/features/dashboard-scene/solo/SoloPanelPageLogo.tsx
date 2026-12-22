@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 
 import { type GrafanaTheme2, type UrlQueryValue } from '@grafana/data';
 import { Trans } from '@grafana/i18n';
-import { useStyles2, useTheme2 } from '@grafana/ui';
-import grafanaTextLogoDarkSvg from 'img/grafana_text_logo_dark.svg';
-import grafanaTextLogoLightSvg from 'img/grafana_text_logo_light.svg';
+import { useStyles2 } from '@grafana/ui';
+import { Branding } from 'app/core/components/Branding/Branding';
+import telopiIconSvg from 'img/telopi_icon.svg';
 
 interface SoloPanelPageLogoProps {
   containerRef: React.RefObject<HTMLDivElement | null>;
@@ -44,8 +44,6 @@ export function SoloPanelPageLogo({ containerRef, isHovered, hideLogo }: SoloPan
   const shouldHide = shouldHideSoloPanelLogo(hideLogo);
   const [scale, setScale] = useState(1);
   const styles = useStyles2(getStyles);
-  const theme = useTheme2();
-  const grafanaLogo = theme.isDark ? grafanaTextLogoLightSvg : grafanaTextLogoDarkSvg;
 
   // Calculate responsive scale based on panel dimensions
   useEffect(() => {
@@ -100,14 +98,16 @@ export function SoloPanelPageLogo({ containerRef, isHovered, hideLogo }: SoloPan
         <Trans i18nKey="embedded-panel.powered-by">Powered by</Trans>
       </span>
       <img
-        src={grafanaLogo}
-        alt="Grafana"
+        src={telopiIconSvg}
+        alt=""
         className={styles.logo}
         style={{
           height: `${16 * scale}px`,
-          marginLeft: '0.25em',
+          margin: '0 0.25em',
         }}
       />
+      {/* Telopi: our mark and name, not Grafana's logo (PLT-351). */}
+      <span className={styles.text}>{Branding.AppTitle}</span>
     </div>
   );
 }

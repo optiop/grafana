@@ -3,15 +3,13 @@ import i18n from 'i18next';
 
 import { type GrafanaTheme2, textUtil } from '@grafana/data';
 import { selectors as e2eSelectors } from '@grafana/e2e-selectors';
-import { useStyles2, useTheme2 } from '@grafana/ui';
-import grafanaTextLogoDarkSvg from 'img/grafana_text_logo_dark.svg';
-import grafanaTextLogoLightSvg from 'img/grafana_text_logo_light.svg';
+import { useStyles2 } from '@grafana/ui';
+import { Branding } from 'app/core/components/Branding/Branding';
+import telopiIconSvg from 'img/telopi_icon.svg';
 
-import { useGetPublicDashboardConfig } from './usePublicDashboardConfig';
+import { DEFAULT_LOGO_TOKEN, FOOTER_URL, useGetPublicDashboardConfig } from './usePublicDashboardConfig';
 
 const selectors = e2eSelectors.pages.PublicDashboard;
-const DEFAULT_GRAFANA_LOGO_TOKEN = 'grafana-logo';
-const DEFAULT_KIOSK_FOOTER_LINK_URL = 'https://grafana.com/?src=grafananet&cnt=kiosk-dashboard';
 
 export enum DashboardBrandingFooterVariant {
   Public = 'public',
@@ -22,7 +20,7 @@ export interface DashboardBrandingFooterProps {
   /**
    * Variant presets:
    * - `Public`: uses public dashboard config defaults.
-   * - `Kiosk`: uses Grafana defaults (doesn't inherit public dashboard branding overrides).
+   * - `Kiosk`: uses Telopi's defaults (doesn't inherit public dashboard branding overrides).
    */
   variant?: DashboardBrandingFooterVariant;
 
@@ -46,7 +44,7 @@ export interface DashboardBrandingFooterProps {
 
   /**
    * Override the logo URL.
-   * - Use `'grafana-logo'` for the default Grafana text logo (light/dark via theme).
+   * - Use `'grafana-logo'` for the default logo: Telopi's mark and name.
    * - Use `''` to hide the logo.
    */
   logo?: string;
@@ -67,7 +65,6 @@ export const DashboardBrandingFooter = function ({
   hide,
 }: DashboardBrandingFooterProps) {
   const styles = useStyles2((theme) => getStyles(theme, { paddingX, useMinHeight }));
-  const theme = useTheme2();
   const conf = useGetPublicDashboardConfig();
 
   const isKioskVariant = variant === DashboardBrandingFooterVariant.Kiosk;
@@ -77,12 +74,12 @@ export const DashboardBrandingFooter = function ({
     return null;
   }
 
-  const href = textUtil.sanitizeUrl(linkUrl ?? (isKioskVariant ? DEFAULT_KIOSK_FOOTER_LINK_URL : conf.footerLink));
+  const href = textUtil.sanitizeUrl(linkUrl ?? (isKioskVariant ? FOOTER_URL : conf.footerLink));
   const defaultText =
     variant === DashboardBrandingFooterVariant.Kiosk
       ? i18n.t('dashboard.kiosk.footerPoweredBy', 'Powered by')
       : undefined;
-  const defaultLogo = variant === DashboardBrandingFooterVariant.Kiosk ? DEFAULT_GRAFANA_LOGO_TOKEN : undefined;
+  const defaultLogo = variant === DashboardBrandingFooterVariant.Kiosk ? DEFAULT_LOGO_TOKEN : undefined;
 
   // `conf.footerText` is already styled by `useGetPublicDashboardConfig()`. Avoid double-wrapping styles.
   const resolvedText = text !== undefined ? text : defaultText;
@@ -90,12 +87,8 @@ export const DashboardBrandingFooter = function ({
 
   // `logo=""` intentionally hides the logo, so we check `!== undefined` (not `??`).
   const footerLogo = logo !== undefined ? logo : (defaultLogo ?? conf.footerLogo);
-  const resolvedLogo =
-    footerLogo === DEFAULT_GRAFANA_LOGO_TOKEN
-      ? theme.isDark
-        ? grafanaTextLogoLightSvg
-        : grafanaTextLogoDarkSvg
-      : footerLogo;
+  const isDefaultLogo = footerLogo === DEFAULT_LOGO_TOKEN;
+  const resolvedLogo = isDefaultLogo ? telopiIconSvg : footerLogo;
   const logoSrc = resolvedLogo ? textUtil.sanitizeUrl(resolvedLogo) : '';
 
   return (
@@ -109,6 +102,7 @@ export const DashboardBrandingFooter = function ({
     >
       <a className={styles.link} href={href} target="_blank" rel="noreferrer noopener">
         {footerText} {logoSrc ? <img className={styles.logoImg} alt="" src={logoSrc} /> : null}
+        {isDefaultLogo && <span className={styles.name}>{Branding.AppTitle}</span>}
       </a>
     </div>
   );
@@ -143,6 +137,12 @@ const getStyles = (theme: GrafanaTheme2, opts: { paddingX?: number; useMinHeight
     }),
     logoImg: css({
       height: '16px',
+      marginLeft: theme.spacing(0.5),
+    }),
+    name: css({
+      color: theme.colors.text.primary,
+      fontSize: theme.typography.body.fontSize,
+      fontWeight: theme.typography.fontWeightMedium,
       marginLeft: theme.spacing(0.5),
     }),
     text: css({

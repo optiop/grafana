@@ -13,7 +13,7 @@ function renderFooter(
     footerHide: false,
     footerText: 'Powered by',
     footerLogo: 'grafana-logo',
-    footerLink: 'https://grafana.com/?src=grafananet&cnt=public-dashboards',
+    footerLink: 'https://telopi.com',
     headerLogoHide: false,
   }
 ) {
@@ -40,7 +40,7 @@ describe('DashboardBrandingFooter', () => {
         footerHide: true,
         footerText: 'Powered by',
         footerLogo: 'grafana-logo',
-        footerLink: 'https://grafana.com/?src=grafananet&cnt=public-dashboards',
+        footerLink: 'https://telopi.com',
         headerLogoHide: false,
       }
     );
@@ -62,7 +62,7 @@ describe('DashboardBrandingFooter', () => {
 
     const footer = screen.getByTestId(selectors.pages.PublicDashboard.footer);
     const link = footer.querySelector('a');
-    expect(link).toHaveAttribute('href', 'https://grafana.com/?src=grafananet&cnt=kiosk-dashboard');
+    expect(link).toHaveAttribute('href', 'https://telopi.com');
   });
 
   it('sanitizes linkUrl overrides', () => {
@@ -83,10 +83,22 @@ describe('DashboardBrandingFooter', () => {
     expect(img?.getAttribute('src')).not.toBe('');
   });
 
+  it.each([DashboardBrandingFooterVariant.Kiosk, DashboardBrandingFooterVariant.Public])(
+    'names Telopi, not Grafana, in the %s variant',
+    (variant) => {
+      renderFooter({ variant });
+
+      const footer = screen.getByTestId(selectors.pages.PublicDashboard.footer);
+      expect(footer).toHaveTextContent('Powered by Telopi');
+      expect(footer.querySelector('a')).toHaveAttribute('href', 'https://telopi.com');
+    }
+  );
+
   it('hides the logo img when logo is an empty string', () => {
     renderFooter({ variant: DashboardBrandingFooterVariant.Kiosk, logo: '' });
 
     const footer = screen.getByTestId(selectors.pages.PublicDashboard.footer);
     expect(footer.querySelector('img')).toBeNull();
+    expect(footer).not.toHaveTextContent('Telopi');
   });
 });
