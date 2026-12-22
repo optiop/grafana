@@ -130,10 +130,11 @@ git push origin grafana-13.3.4       # then open a pull request into telopi-13.3
   (`gh pr merge --merge`). The merge commit is what tells git which upstream
   release the branch contains; without it the next patch release conflicts
   with this one. Telopi's own pull requests are squashed as usual.
-- `telopi-tests.yml` fails when the release undoes a Telopi change;
-  `telopi-image.yml` builds and smoke-tests the image.
+- `telopi-tests.yml` fails when the release undoes a change that has a test. The
+  tab title and icons from `pkg/api/index.go` have none: look at them on stage.
+- `telopi-image.yml` builds and smoke-tests the image.
 - If the merge stops on conflicts in `.github/workflows/`, or adds workflows:
-  `git rm -r --quiet $(git ls-files .github/workflows | grep -v '/telopi-')`,
+  `git rm -r -f --quiet $(git ls-files .github/workflows | grep -v '/telopi-')`,
   then commit.
 - After the merge, try the `sha-…` image on stage, then tag:
   `git tag v13.3.4-telopi.1 && git push origin v13.3.4-telopi.1`.
@@ -146,9 +147,12 @@ files Telopi changes were changed upstream.
 ```sh
 git checkout -b telopi-13.4 v13.4.0
 git rm -r --quiet .github/workflows && git commit -m "Remove upstream Grafana CI workflows"
-git cherry-pick <Telopi commits from telopi-13.3, after its workflow-removal commit>
+git cherry-pick $(git rev-list --reverse --first-parent --no-merges <workflow-removal commit>..origin/telopi-13.3)
 git push origin telopi-13.4          # then make it the default branch on GitHub
 ```
+
+The `--no-merges` leaves out the upstream patch releases, which 13.4 has already.
+A conflict solved inside one of those merges has to be solved again.
 
 Keep Telopi changes small and isolated (assets, config, plugins) so upgrades stay cheap.
 
@@ -159,10 +163,11 @@ use it over the network, so the licence asks for these, and they must stay:
 
 - **The source of what runs is public**: this repository, one commit per image
   (`sha-…`). Never deploy an image built from a commit that is not pushed here.
-- **Every user can find it from inside Grafana**: the version in the help menu
-  and footer links to the image's exact commit, and "Open Source" to this
-  repository's licence. The second is there even when the version is hidden
-  (`auth.anonymous.hide_version`).
+- **Every user can find it from inside Grafana**: "Source code" in the help menu
+  (`getSourceUrl` in `Footer.tsx`, used in `MegaMenu/utils.ts`) and the version
+  on the login page link to the image's exact commit. A visitor who may not see
+  the version (`auth.anonymous.hide_version`) gets the repository instead.
+  `telopiSource.test.ts` checks it.
 - **Changes are marked as ours**: this file lists them, the git history dates
   them. `LICENSE`, `NOTICE.md` and copyright lines stay as they are.
 

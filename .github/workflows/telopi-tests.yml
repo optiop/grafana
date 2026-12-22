@@ -1,7 +1,7 @@
 ---
 # Tests what Telopi changed in Grafana, so that taking in an upstream release
-# cannot silently bring back the adverts, the "More apps" section or Starred
-# (TELOPI.md). telopi-image.yml builds the image and runs no tests; upstream's
+# cannot silently bring back the adverts, the "More apps" section or Starred,
+# or remove the link to our source (TELOPI.md). telopi-image.yml builds the image and runs no tests; upstream's
 # own test workflows are removed on telopi-* branches.
 #
 # A new Telopi change gets a test, and its file or folder is added here.
@@ -43,19 +43,20 @@ jobs:
         run: |
           yarn jest --ci --maxWorkers=3 \
             public/app/core/components/AppChrome/MegaMenu \
-            public/app/core/components/Branding \
-            public/app/core/components/Footer \
             public/app/features/admin/telopi \
             public/app/features/alerting/unified/components/receivers/form/GrafanaReceiverForm \
             public/app/features/browse-dashboards/components/QuotaLimitBanner \
             public/app/features/commandPalette/actions/staticActions \
             public/app/features/connections/tabs/ConnectData/DataSourceTabs \
+            public/app/features/dashboard-scene/solo \
+            public/app/features/dashboard/components/PublicDashboard \
             public/app/features/datasources/state/buildCategories \
             public/app/features/explore/RecentQueries \
             public/app/features/plugins/admin/helpers \
             public/app/features/plugins/admin/pages/PluginDetails \
             public/app/features/provisioning/Shared/GitSyncLimitationsAlert \
-            public/app/plugins/panel/news
+            public/app/plugins/panel/news \
+            packages/grafana-ui/src/components/PageLoader
 
   backend:
     name: Backend
@@ -80,4 +81,5 @@ jobs:
         run: |
           go test -vet=off -short -timeout=30m \
             ./pkg/services/navtree/navtreeimpl/... \
-            ./pkg/services/licensing/...
+            ./pkg/services/licensing/... \
+            ./pkg/middleware

@@ -9,7 +9,7 @@ import { HOME_NAV_ID } from 'app/core/reducers/navModel';
 
 import { ShowModalReactEvent } from '../../../../types/events';
 import { appEvents } from '../../../app_events';
-import { getFooterLinks } from '../../Footer/Footer';
+import { getFooterLinks, getSourceUrl } from '../../Footer/Footer';
 
 import { DOCK_MENU_BUTTON_ID, MEGA_MENU_HEADER_TOGGLE_ID } from './MegaMenuHeader';
 import { getNavExperimentPayload } from './navExperiment';
@@ -149,6 +149,15 @@ function getEditionAndUpdateLinks(): NavModelItem[] {
     text: `${buildInfo.edition}${stateInfo}`,
     url: licenseInfo.licenseUrl,
     icon: 'external-link-alt',
+  });
+
+  // Telopi: the licence (AGPL) asks that every user can find the source of what runs (TELOPI.md).
+  links.push({
+    target: '_blank',
+    id: 'source-code',
+    text: 'Source code',
+    url: getSourceUrl(),
+    icon: 'github',
   });
 
   if (buildInfo.hasUpdate) {
