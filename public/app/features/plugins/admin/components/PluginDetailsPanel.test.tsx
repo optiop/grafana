@@ -142,10 +142,10 @@ describe('PluginDetailsPanel', () => {
     expect(screen.queryByText('Report a concern')).not.toBeInTheDocument();
   });
 
-  // Telopi (PLT-351): our own plugins are unsigned, Grafana Labs cannot help with them
-  it('should not render report abuse section for unsigned plugins', () => {
-    const unsignedPlugin = { ...mockPlugin, signature: PluginSignatureStatus.missing };
-    render(<PluginDetailsPanel plugin={unsignedPlugin} pluginExtentionsInfo={mockInfo} />);
+  // Telopi (PLT-351)
+  it("should not render report abuse section for Telopi's own plugins", () => {
+    const telopiPlugin = { ...mockPlugin, id: 'optiop-telopi-app' };
+    render(<PluginDetailsPanel plugin={telopiPlugin} pluginExtentionsInfo={mockInfo} />);
     expect(screen.queryByText('Report a concern')).not.toBeInTheDocument();
   });
 

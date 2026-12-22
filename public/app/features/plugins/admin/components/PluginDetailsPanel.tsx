@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { useState } from 'react';
 
-import { type GrafanaTheme2, PluginSignatureStatus } from '@grafana/data';
+import { type GrafanaTheme2 } from '@grafana/data';
 import { t, Trans } from '@grafana/i18n';
 import { type PageInfoItem, useFlagPluginInsights } from '@grafana/runtime/internal';
 import {
@@ -19,6 +19,7 @@ import {
 } from '@grafana/ui';
 import { formatDate } from 'app/core/internationalization/dates';
 
+import { isTelopiPlugin } from '../helpers';
 import { type CatalogPlugin } from '../types';
 
 import { PluginInsights } from './PluginInsights';
@@ -214,8 +215,8 @@ export function PluginDetailsPanel(props: Props): React.ReactElement | null {
             </CollapsableSection>
           </Box>
         )}
-        {/* Telopi: not for unsigned plugins, those are Telopi's own and not in Grafana Labs' catalogue (PLT-351) */}
-        {!plugin?.isCore && plugin.signature !== PluginSignatureStatus.missing && (
+        {/* Telopi: not for our own plugins, Grafana Labs cannot help with them (PLT-351) */}
+        {!plugin?.isCore && !isTelopiPlugin(plugin.id) && (
           <Box borderRadius="lg" padding={2} borderColor="medium" borderStyle="solid">
             <CollapsableSection
               headerDataTestId="reportConcern"

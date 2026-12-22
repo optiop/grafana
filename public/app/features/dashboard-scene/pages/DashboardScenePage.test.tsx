@@ -525,7 +525,7 @@ describe('DashboardScenePage', () => {
 
     const footer = await screen.findByTestId(selectors.pages.PublicDashboard.footer);
     const link = footer.querySelector('a');
-    expect(link).toHaveAttribute('href', 'https://grafana.com/?src=grafananet&cnt=kiosk-dashboard');
+    expect(link).toHaveAttribute('href', 'https://telopi.com');
   });
 
   it('hides Powered by footer in kiosk mode when hideLogo is present', async () => {

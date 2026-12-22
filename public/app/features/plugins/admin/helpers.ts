@@ -567,3 +567,9 @@ export function mergeCloudState(
     isProvisioned: isProvisioned,
   };
 }
+
+// Telopi's own plugins. They are unsigned and not in Grafana Labs' catalogue, so
+// texts that send people to Grafana Labs about them are left out (PLT-351).
+export function isTelopiPlugin(id: string): boolean {
+  return id.startsWith('optiop-');
+}

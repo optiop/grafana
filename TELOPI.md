@@ -83,7 +83,7 @@ here. The rest is removed in the source, each place marked `Telopi:`:
 | `public/app/core/components/PageNotFound/EntityNotFound.tsx` | "Community Help" button on "not found" pages |
 | `public/app/plugins/panel/news/` | Grafana Labs blog as the News panel's default feed |
 | `public/app/features/dashboard-scene/scene/PanelMenuBehavior.tsx` | "Get help" in a panel's menu: it asks people to send the panel's data to Grafana Labs' support |
-| `public/app/features/plugins/admin/components/PluginDetailsPanel.tsx` | "Contact Grafana Labs" on the pages of unsigned plugins, which are Telopi's own |
+| `public/app/features/plugins/admin/components/PluginDetailsPanel.tsx`, `PluginDetailsSignature.tsx` | "Contact Grafana Labs" and Grafana Labs' "Invalid plugin signature" warning on the pages of Telopi's own plugins (`isTelopiPlugin` in `helpers.ts`), which are unsigned |
 
 `public/app/features/admin/telopiAdverts.test.tsx` fails when an upgrade brings
 the main ones back. On every upgrade, also check that new uses of
