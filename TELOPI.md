@@ -147,7 +147,7 @@ files Telopi changes were changed upstream.
 ```sh
 git checkout -b telopi-13.4 v13.4.0
 git rm -r --quiet .github/workflows && git commit -m "Remove upstream Grafana CI workflows"
-git cherry-pick $(git rev-list --reverse --no-merges <workflow-removal commit>..origin/telopi-13.3 ^v13.3.3)
+git cherry-pick $(git rev-list --topo-order --reverse --no-merges <workflow-removal commit>..origin/telopi-13.3 ^v13.3.3)
 git push origin telopi-13.4          # then make it the default branch on GitHub
 ```
 
