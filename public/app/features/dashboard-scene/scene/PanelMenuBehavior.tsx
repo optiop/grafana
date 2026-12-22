@@ -267,16 +267,7 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
       });
     }
 
-    if (dashboard.canEditDashboard() && plugin && !plugin.meta.skipDataQuery && !isReadOnlyRepeat) {
-      moreSubMenu.push({
-        text: t('panel.header-menu.get-help', 'Get help'),
-        iconClassName: 'question-circle',
-        onClick: (e: React.MouseEvent) => {
-          e.preventDefault();
-          openPanelInspector(panel, InspectTab.Help);
-        },
-      });
-    }
+    // Telopi: no "Get help", it asks customers to send a panel's data to Grafana Labs' support (PLT-351)
 
     if (
       isOnPrem() &&

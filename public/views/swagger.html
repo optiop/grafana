@@ -16,6 +16,13 @@
     <link rel="stylesheet" href="[[$asset.FilePath]]" />
     [[end]]
 
+    <!-- Telopi: no link and email address of Grafana Labs, who cannot help our customers (PLT-351) -->
+    <style nonce="[[$.Nonce]]">
+      .swagger-ui .info__contact {
+        display: none;
+      }
+    </style>
+
     <link rel="icon" type="image/png" href="[[.Assets.ContentDeliveryURL]]public/build/img/telopi_fav32.png" />
     <link
       rel="apple-touch-icon"

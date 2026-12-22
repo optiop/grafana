@@ -26,7 +26,7 @@ Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi
 | `public/img/grafana_icon.svg`, `public/img/icons/mono/grafana.svg`, `packages/grafana-ui/src/components/PageLoader/grafana_icon.svg` | Grafana's icon, replaced by Telopi's mark under the same names, so every place that draws it changes at once |
 | `public/app/features/dashboard/components/PublicDashboard/`, `public/app/features/dashboard-scene/solo/SoloPanelPageLogo.tsx` | "Powered by Telopi" on shared, full screen (kiosk) and embedded dashboards |
 | `pkg/services/contexthandler/model/model.go`, `pkg/middleware/recovery.go` | Tab title of the error page |
-| `public/views/swagger.html`, `public/img/browserconfig.xml` | Title and icons of the API page (`/swagger`), Windows tile |
+| `public/views/swagger.html`, `public/img/browserconfig.xml` | Title and icons of the API page (`/swagger`), without Grafana Labs' website and email address; Windows tile |
 | `public/app/core/components/Footer/Footer.tsx` | Version link points to this build's commit in `optiop/grafana` |
 
 Not changed, and why (PLT-351): Grafana's emails (tenants' Grafanas have no
@@ -82,11 +82,23 @@ here. The rest is removed in the source, each place marked `Telopi:`:
 | `public/img/alerting/at_a_glance_dark.svg`, `at_a_glance_light.svg` | Grafana OnCall's logo, and the link to its product page, in the picture on the Alerting page, now a bell |
 | `public/app/core/components/PageNotFound/EntityNotFound.tsx` | "Community Help" button on "not found" pages |
 | `public/app/plugins/panel/news/` | Grafana Labs blog as the News panel's default feed |
+| `public/app/features/dashboard-scene/scene/PanelMenuBehavior.tsx` | "Get help" in a panel's menu: it asks people to send the panel's data to Grafana Labs' support |
+| `public/app/features/plugins/admin/components/PluginDetailsPanel.tsx` | "Contact Grafana Labs" on the pages of unsigned plugins, which are Telopi's own |
 
 `public/app/features/admin/telopiAdverts.test.tsx` fails when an upgrade brings
 the main ones back. On every upgrade, also check that new uses of
 `isOpenSourceBuildOrUnlicenced` are still only adverts.
 Licence, copyright and the "Grafana vX.Y.Z" version text stay: they are legally needed.
+
+## Canvas panel
+
+`as_external = false` under `[plugin.canvas]` in `conf/defaults.ini` (PLT-351).
+Since 13.3 Grafana loads Canvas as a separate plugin, which Grafana Labs' own
+build puts into the image and ours does not, so the panel was missing and
+every start logged "Core plugin expected to be loaded as external". The copy
+in Grafana's source still works. **Grafana 14.0 removes that copy**: install
+the plugin `canvas` in the image or the Helm chart before moving to it.
+`telopi_defaults_test.go` (`pkg/setting`) fails when an upgrade turns it back on.
 
 ## Versions
 
