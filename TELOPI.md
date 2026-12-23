@@ -46,7 +46,7 @@ design agreed on 2026-12-23):
 |------|------|
 | `packages/grafana-ui/src/components/EmptyState/Grot*/*.svg` | The pictures on "not found", empty and "all done" pages: the line of Telopi's mark, under Grafana's file names. They take the text colour, so one file fits light and dark |
 | `public/img/grot-news.svg` | The same as `telopi_icon.svg`, in the news drawer (switched off in the Helm chart) |
-| `packages/grafana-data/src/themes/createColors.ts` | `telopiMarker` and `telopiBlue`: the marker of the open menu entry and tab, and the border of what is selected. Warnings and the star of a starred dashboard stay orange |
+| `packages/grafana-data/src/themes/createColors.ts` | `telopiMarker` and `telopiBlue`: the marker of the open menu entry and tab, and the border of what is selected (in light the darker blue of our buttons, `#3871dc`, for contrast). Warnings and the star of a starred dashboard stay orange |
 | `packages/grafana-ui/src/components/Tabs/VerticalTab.tsx` | Upstream has its own orange there; it uses the marker now |
 
 `telopiPictures.test.ts` in `EmptyState/` fails when an upgrade brings either back.

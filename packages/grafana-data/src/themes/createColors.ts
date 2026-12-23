@@ -293,7 +293,8 @@ class LightColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   action = {
     hover: `rgba(${this.blackBase}, 0.12)`,
     selected: `rgba(${this.blackBase}, 0.08)`,
-    selectedBorder: telopiBlue,
+    // Telopi: the darker blue of our buttons, so that it is easy to see on a row under the mouse too.
+    selectedBorder: palette.blueLightMain,
     hoverOpacity: 0.08,
     focus: `rgba(${this.blackBase}, 0.12)`,
     disabledBackground: `rgba(${this.blackBase}, 0.04)`,

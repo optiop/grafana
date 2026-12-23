@@ -24,12 +24,15 @@ describe('Telopi pictures and markers', () => {
     expect(colours.size).toBeLessThanOrEqual(4);
   });
 
-  it.each(['dark', 'light'] as const)('marks what is selected in blue in the %s theme', (mode) => {
+  it.each([
+    ['dark', TELOPI_BLUE],
+    ['light', '#3871dc'],
+  ] as const)('marks what is selected in blue in the %s theme', (mode, border) => {
     const { action, gradients } = createTheme({ colors: { mode } }).colors;
     const marker = `linear-gradient(${TELOPI_BLUE}, ${TELOPI_BLUE})`;
 
     expect(gradients).toEqual({ brandHorizontal: marker, brandVertical: marker });
-    expect(action.selectedBorder).toBe(TELOPI_BLUE);
+    expect(action.selectedBorder).toBe(border);
   });
 
   // This flag swaps the dark and light themes for new ones, whose markers are orange. Before it goes on,
