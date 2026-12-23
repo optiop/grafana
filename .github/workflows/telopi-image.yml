@@ -121,6 +121,17 @@ jobs:
           docker logs grafana
           exit 1
 
+      # As a new customer's Grafana starts, but with no way out: every plugin
+      # in scripts/telopi-plugins has to be there on the very first page
+      # (TELOPI.md, "Plugins in the image").
+      - name: The plugins are in the image
+        env:
+          REF: >-
+            ${{ env.PUSH == 'true'
+            && format('{0}@{1}', env.IMAGE, steps.build.outputs.digest)
+            || format('{0}:ci', env.IMAGE) }}
+        run: scripts/telopi-plugins-test.sh "$REF"
+
       - name: Export digest
         if: env.PUSH == 'true'
         env:

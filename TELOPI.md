@@ -24,6 +24,7 @@ Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi
 | `pkg/api/index.go` | Tab title, favicon and loading logo served by the backend |
 | `public/views/index.html`, `public/views/error.html` | Mask icon colour and loader/error texts |
 | `public/img/grafana_icon.svg`, `public/img/icons/mono/grafana.svg`, `packages/grafana-ui/src/components/PageLoader/grafana_icon.svg` | Grafana's icon, replaced by Telopi's mark under the same names, so every place that draws it changes at once |
+| `public/img/icons/mono/telopi.svg`, `packages/grafana-ui/src/components/Icon/utils.ts` | The icon named `grafana` is read from a file of our own name. Browsers keep icons for a year, so under the old name people went on seeing Grafana's logo, on `/swagger` for example |
 | `public/app/features/dashboard/components/PublicDashboard/`, `public/app/features/dashboard-scene/solo/SoloPanelPageLogo.tsx` | "Powered by Telopi" on shared, full screen (kiosk) and embedded dashboards |
 | `pkg/services/contexthandler/model/model.go`, `pkg/middleware/recovery.go` | Tab title of the error page |
 | `public/views/swagger.html`, `public/img/browserconfig.xml` | Title and icons of the API page (`/swagger`), without Grafana Labs' website and email address; Windows tile |
@@ -99,6 +100,41 @@ every start logged "Core plugin expected to be loaded as external". The copy
 in Grafana's source still works. **Grafana 14.0 removes that copy**: install
 the plugin `canvas` in the image or the Helm chart before moving to it.
 `telopi_defaults_test.go` (`pkg/setting`) fails when an upgrade turns it back on.
+
+## Plugins in the image
+
+Since 13.3 Prometheus, Loki and Tempo are separate plugins. Grafana Labs puts
+them into its own image, but its Dockerfile, which we build with, leaves them
+out: every new Grafana downloaded them, and Telopi's own plugins, after it had
+started. Until that was done the first page said "App not found" and dashboards
+had no data, and if a download failed it stayed so until the next start.
+
+So the image holds what a customer needs on the first page: Prometheus, Loki,
+Tempo, the Drilldown pages for metrics, logs and traces, and Telopi AI, Digital
+Experience and Telopi Usage. They are pinned, with checksums, in
+`scripts/telopi-plugins`. `telopi-image.yml` starts the image without a
+network and checks that all of them are there (`scripts/telopi-plugins-test.sh`).
+Grafana still downloads its other data sources by itself after the start.
+
+**Which version runs: the newest one.** A plugin can also be on the Grafana's
+own disk, from an earlier download. Grafana always took that copy, so old
+Grafanas would have kept old plugins whatever the image brought.
+`telopiNewestCopies` (`pkg/services/pluginsintegration/pluginsources/telopi_bundled.go`)
+takes the newer of the two, the image's when they are the same, and always the
+copy on the disk when it is the version the settings pin (`plugins.preinstall`).
+
+- **A new image** brings its plugins to every Grafana, old and new.
+- **A new version of a Telopi plugin** still goes out through `grafana.plugins`
+  in `optiop/gaas`, without a new image: Grafana starts with the image's
+  version, swaps in the pinned one a moment later, and starts with that one
+  from then on.
+- **Going back** to an older plugin through `grafana.plugins` works the same way.
+
+With every image release, move the pins: `scripts/telopi-plugins.sh pin <id>`
+takes the newest version from Grafana's catalog that runs on this Grafana;
+for Telopi's own, name the version `optiop/gaas` pins
+(`scripts/telopi-plugins.sh pin optiop-telopi-app 0.5.0`). Look at a new
+Drilldown version for adverts before it goes in.
 
 ## Versions
 

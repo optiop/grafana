@@ -14,6 +14,7 @@ import (
 type Service struct {
 	cfg            *config.PluginManagementCfg
 	staticRootPath string
+	telopiPins     map[string]string // Telopi: see telopiNewestCopies
 
 	log log.Logger
 }
@@ -22,6 +23,7 @@ func ProvideService(cfg *setting.Cfg, pCcfg *config.PluginManagementCfg) *Servic
 	return &Service{
 		cfg:            pCcfg,
 		staticRootPath: cfg.StaticRootPath,
+		telopiPins:     telopiPinnedVersions(cfg),
 		log:            log.New("plugin.sources"),
 	}
 }
@@ -40,6 +42,10 @@ func (s *Service) List(_ context.Context) []plugins.PluginSource {
 
 func (s *Service) externalPluginSources() []plugins.PluginSource {
 	localSrcs := sources.DirAsLocalSources(s.cfg, s.cfg.PluginsPaths, plugins.ClassExternal, s.log)
+	// Telopi: the newest copy wins when a plugin is both installed and in the image.
+	if len(s.cfg.PluginsPaths) == 2 {
+		localSrcs = telopiNewestCopies(localSrcs, s.cfg.PluginsPaths[0], s.cfg.PluginsPaths[1], s.telopiPins, s.log)
+	}
 
 	srcs := make([]plugins.PluginSource, len(localSrcs))
 	for i, src := range localSrcs {

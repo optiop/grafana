@@ -68,5 +68,8 @@ export function getIconRoot(): string {
 export function getIconPath(name: IconName, type: IconType = 'default'): string {
   const iconRoot = getIconRoot();
   const subDir = getIconSubDir(name, type);
-  return `${iconRoot}${subDir}/${name}.svg`;
+  // Telopi: our mark has its own file name. Browsers keep an icon for a year, so under Grafana's name
+  // people who opened an older image would go on seeing Grafana's logo.
+  const file = name === 'grafana' ? 'telopi' : name;
+  return `${iconRoot}${subDir}/${file}.svg`;
 }

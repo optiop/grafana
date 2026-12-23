@@ -1,0 +1,14 @@
+# The plugins in Telopi's image: id, version, where it comes from, architecture, sha256 of the zip.
+# Change it with scripts/telopi-plugins.sh pin <id> [version]. See TELOPI.md, "Plugins in the image".
+prometheus 13.3.2 catalog amd64 e4a7abf4b3a6fc56bfae0dce56868941555b7107376ac516644d45df6aa5e60f
+prometheus 13.3.2 catalog arm64 3393d4e41410f59d23af60cd91b9aedae3bb131bfb01bd0f9647f4a9de4fef00
+loki 13.2.6 catalog amd64 16d89034f3635b971ededb78c25e3eeefceccd8421353883dad122e4444f852b
+loki 13.2.6 catalog arm64 27f9d3f0cf67177314ec9e9578f0bbdab4a1523fed30ef6ab4bf492d91ec255a
+tempo 13.5.1 catalog amd64 ff756a9be1371f1afae5d19b788a96cb7284685677c549f2db4c277995178759
+tempo 13.5.1 catalog arm64 4da4de49fb1c2947cfb0d988413ac57a4969a97c8433a2783fcd284cdb7b2fe6
+grafana-lokiexplore-app 3.4.0 catalog any a896b459f3d04d56b9e559f56f07a4df587faee55a8e3bf877aacf5f9d637383
+grafana-metricsdrilldown-app 3.4.0 catalog any 7897da1f4b730d9acfdbef553a70970349c3711e0f97fd979788361c9980f026
+grafana-exploretraces-app 3.2.1 catalog any 27dc3ea1a683e674b517cfe4528461e22d1442d042be727c5f298078af7792d6
+optiop-telopi-app 0.5.0 optiop/telopi-ai any 7c1b9a02136d0a94a39ba322694cbaea071e2e5f64838374984811a64d1a94f8
+optiop-telopirum-app 1.3.2 optiop/telopi-rum any db4753fda3886d90f803399dd27ee963690e43bb80f6fcae04e375b50268ac2f
+optiop-telopiusage-app 0.1.1 optiop/telopi-usage any e9f03c07f77076a148cad5310124b170a8b033487804392fcebeb62ca34bcecc
