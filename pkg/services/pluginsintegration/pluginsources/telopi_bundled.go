@@ -76,8 +76,8 @@ func telopiPinnedVersions(cfg *setting.Cfg) map[string]string {
 		return pins
 	}
 	for _, p := range strings.Split(cfg.Raw.Section("plugins").Key("telopi_pinned").String(), ",") {
-		if id, version, ok := strings.Cut(strings.TrimSpace(p), "@"); ok {
-			pins[id] = version
+		if id, version, ok := strings.Cut(p, "@"); ok {
+			pins[strings.TrimSpace(id)] = strings.TrimSpace(version)
 		}
 	}
 	return pins

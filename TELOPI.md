@@ -123,7 +123,10 @@ Grafanas would have kept old plugins whatever the image brought.
 takes the newer of the two, the image's when they are the same, and always the
 copy on the disk when it is the version the settings pin: `preinstall`, or
 `telopi_pinned` (`<id>@<version>,...`, both under `[plugins]`) for a plugin that
-something else than Grafana puts on the disk before the start (PLT-340).
+something else than Grafana puts on the disk before the start (PLT-340). Write
+the version as `plugin.json` has it. It needs `preinstall_auto_update = false`,
+as our Helm chart sets: otherwise Grafana downloads a newer version of its own
+data sources over the pinned one.
 
 - **A new image** brings its plugins to every Grafana, old and new.
 - **A new version of a Telopi plugin** still goes out through `grafana.plugins`
