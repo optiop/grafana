@@ -56,3 +56,13 @@ func TestTelopiNewestCopyWins(t *testing.T) {
 	}
 	require.ElementsMatch(t, want, got)
 }
+
+func TestTelopiPinnedVersions(t *testing.T) {
+	t.Setenv("GF_PLUGINS_TELOPI_PINNED", "loki @ 13.2.0, optiop-telopi-app@0.4.0,no-version,")
+	cfg, err := setting.NewCfgFromArgs(setting.CommandLineArgs{HomePath: "../../../.."})
+	require.NoError(t, err)
+	cfg.PreinstallPluginsAsync = []setting.InstallPlugin{{ID: "loki", Version: "13.1.0"}, {ID: "tempo", Version: "13.5.1"}}
+	cfg.PreinstallPluginsSync = nil
+
+	require.Equal(t, map[string]string{"loki": "13.2.0", "tempo": "13.5.1", "optiop-telopi-app": "0.4.0"}, telopiPinnedVersions(cfg))
+}

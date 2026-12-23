@@ -137,13 +137,18 @@ own disk, from an earlier download. Grafana always took that copy, so old
 Grafanas would have kept old plugins whatever the image brought.
 `telopiNewestCopies` (`pkg/services/pluginsintegration/pluginsources/telopi_bundled.go`)
 takes the newer of the two, the image's when they are the same, and always the
-copy on the disk when it is the version the settings pin (`plugins.preinstall`).
+copy on the disk when it is the version the settings pin: `preinstall`, or
+`telopi_pinned` (`<id>@<version>,...`, both under `[plugins]`) for a plugin that
+something else than Grafana puts on the disk before the start (PLT-340). Write
+the version as `plugin.json` has it. It needs `preinstall_auto_update = false`,
+as our Helm chart sets: otherwise Grafana downloads a newer version of its own
+data sources over the pinned one.
 
 - **A new image** brings its plugins to every Grafana, old and new.
 - **A new version of a Telopi plugin** still goes out through `grafana.plugins`
-  in `optiop/gaas`, without a new image: Grafana starts with the image's
-  version, swaps in the pinned one a moment later, and starts with that one
-  from then on.
+  in `optiop/gaas`, without a new image: Grafana starts with the newer
+  of the disk's and the image's, swaps in the pinned one a moment later, and
+  starts with that one from then on.
 - **Going back** to an older plugin through `grafana.plugins` works the same way.
 
 With every image release, move the pins: `scripts/telopi-plugins.sh pin <id>`

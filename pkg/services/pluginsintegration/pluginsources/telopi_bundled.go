@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/Masterminds/semver/v3"
 
@@ -15,7 +16,7 @@ import (
 
 // telopiNewestCopies leaves out one copy of each plugin that is both in the plugins folder (installed)
 // and in the bundled folder (part of the image): the bundled copy when the installed one is newer or is the version
-// the settings pin (plugins.preinstall), and the installed copy otherwise.
+// the settings pin (telopiPinnedVersions), and the installed copy otherwise.
 //
 // Telopi: upstream always takes the installed copy. A Grafana that once downloaded its data sources
 // would keep those old copies for good, however new the image is (TELOPI.md, "Plugins in the image").
@@ -64,11 +65,20 @@ func telopiNewestCopies(srcs []*sources.LocalSource, installedDir, bundledDir st
 	return kept
 }
 
-// telopiPinnedVersions are the versions plugins.preinstall names, by plugin id.
+// telopiPinnedVersions are the versions the settings name, by plugin id: plugins.preinstall, which Grafana also
+// downloads, and plugins.telopi_pinned, for plugins put on the disk before Grafana starts. The latter wins.
 func telopiPinnedVersions(cfg *setting.Cfg) map[string]string {
 	pins := map[string]string{}
 	for _, p := range append(slices.Clone(cfg.PreinstallPluginsAsync), cfg.PreinstallPluginsSync...) {
 		pins[p.ID] = p.Version
+	}
+	if cfg.Raw == nil {
+		return pins
+	}
+	for _, p := range strings.Split(cfg.Raw.Section("plugins").Key("telopi_pinned").String(), ",") {
+		if id, version, ok := strings.Cut(p, "@"); ok {
+			pins[strings.TrimSpace(id)] = strings.TrimSpace(version)
+		}
 	}
 	return pins
 }
