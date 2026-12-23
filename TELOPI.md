@@ -179,12 +179,12 @@ when an advisory
 A minor is supported for nine months, so move to a newer one at least every
 second time.
 
-**Patch release** (e.g. 13.3.2 → 13.3.3), as a pull request:
+**Patch release** (e.g. 13.3.4 → 13.3.5), as a pull request:
 
 ```sh
-git checkout -b grafana-13.3.4 origin/telopi-13.3
-git merge v13.3.4
-git push origin grafana-13.3.4       # then open a pull request into telopi-13.3
+git checkout -b grafana-13.3.5 origin/telopi-13.3
+git merge v13.3.5
+git push origin grafana-13.3.5       # then open a pull request into telopi-13.3
 ```
 
 - **Merge that pull request with a merge commit, never squash or rebase**
@@ -198,21 +198,21 @@ git push origin grafana-13.3.4       # then open a pull request into telopi-13.3
   `git rm -r -f --quiet $(git ls-files .github/workflows | grep -v '/telopi-')`,
   then commit.
 - After the merge, try the `sha-…` image on stage, then tag:
-  `git tag v13.3.4-telopi.1 && git push origin v13.3.4-telopi.1`.
+  `git tag v13.3.5-telopi.1 && git push origin v13.3.5-telopi.1`.
 
-13.3.3 was taken in this way (PLT-310): no conflict, because none of the
-files Telopi changes were changed upstream.
+13.3.3 and 13.3.4 were taken in this way (PLT-310). The only conflicts were
+upstream workflows that we deleted and 13.3.4 changed.
 
 **Minor/major release** (e.g. → 13.4.0), on a new branch:
 
 ```sh
 git checkout -b telopi-13.4 v13.4.0
 git rm -r --quiet .github/workflows && git commit -m "Remove upstream Grafana CI workflows"
-git cherry-pick $(git rev-list --topo-order --reverse --no-merges <workflow-removal commit>..origin/telopi-13.3 ^v13.3.3)
+git cherry-pick $(git rev-list --topo-order --reverse --no-merges <workflow-removal commit>..origin/telopi-13.3 ^v13.3.4)
 git push origin telopi-13.4          # then make it the default branch on GitHub
 ```
 
-`^v13.3.3`, the last patch release taken in, leaves out upstream's own commits.
+`^v13.3.4`, the last patch release taken in, leaves out upstream's own commits.
 A conflict solved inside one of those merges has to be solved again.
 
 Keep Telopi changes small and isolated (assets, config, plugins) so upgrades stay cheap.
