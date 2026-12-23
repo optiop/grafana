@@ -1,4 +1,7 @@
-import { getIconSubDir } from './utils';
+import { existsSync } from 'fs';
+import path from 'path';
+
+import { getIconPath, getIconSubDir } from './utils';
 
 describe('Icon utils', () => {
   describe('getIconSubDir', () => {
@@ -14,6 +17,12 @@ describe('Icon utils', () => {
       const iconSubDir = getIconSubDir(name, type);
       expect(iconSubDir).toEqual(expected);
     });
+  });
+
+  // Telopi: a browser that cached Grafana's logo under its old name must not go on showing it.
+  it("loads Telopi's mark under a name of its own", () => {
+    expect(getIconPath('grafana')).toBe('public/build/img/icons/mono/telopi.svg');
+    expect(existsSync(path.resolve(__dirname, '../../../../../public/img/icons/mono/telopi.svg'))).toBe(true);
   });
 
   describe('getIconRoot', () => {

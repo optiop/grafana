@@ -146,8 +146,17 @@ COPY --from=go-src /tmp/grafana/bin/grafana* /tmp/grafana/bin/*/grafana* ./bin/
 COPY --from=js-src /tmp/grafana/public ./public
 COPY --from=js-src /tmp/grafana/LICENSE ./
 
+# Telopi: the plugins every customer needs from the first page on, pinned in scripts/telopi-plugins.
+# Upstream's own release build puts its data sources into the image; this Dockerfile does not.
+FROM alpine-base AS telopi-plugins
+
+ARG TARGETARCH
+RUN apk add --no-cache curl
+COPY scripts/telopi-plugins scripts/telopi-plugins.sh /tmp/
+RUN /tmp/telopi-plugins.sh install "$TARGETARCH" /plugins
+
 # Bundled plugins — shared by the 3 full (non-slim) variants, and by the 3 slim variants
-# among themselves (as an empty directory). Kept separate from grafana-assets so the two
+# among themselves (as an empty directory; Telopi: with our pinned plugins). Kept separate from grafana-assets so the two
 # groups each get their own shared layer rather than a single mixed one.
 FROM alpine-base AS grafana-plugins
 
@@ -158,6 +167,9 @@ ENV GF_PATHS_HOME="/usr/share/grafana"
 WORKDIR $GF_PATHS_HOME
 
 RUN mkdir -p data/plugins-bundled
+
+# Telopi: our pinned plugins.
+COPY --from=telopi-plugins /plugins ./data/plugins-bundled
 
 ARG SLIM=false
 RUN --mount=type=bind,from=go-src,source=/tmp/grafana/data/plugins-bundled,target=/mnt/plugins-bundled \
