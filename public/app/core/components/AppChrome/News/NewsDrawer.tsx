@@ -28,7 +28,7 @@ export function NewsContainer({ onClose }: NewsContainerProps) {
             title={t('news.link-title', 'Go to Grafana labs blog')}
             className={styles.grot}
           >
-            <img src={grotNewsSvg} alt="Grot reading news" />
+            <img src={grotNewsSvg} alt="" />
           </a>
         </div>
       }

@@ -31,12 +31,28 @@ Taken from telopi.com (logo `icon.svg`, brand blue `#4e80ee`). Everything Telopi
 
 Not changed, and why (PLT-351): Grafana's emails (tenants' Grafanas have no
 mail server set, so none is sent), names of Grafana's own functions in texts
-("Grafana-managed alert rules"), its cartoon character on "not found" and
-empty pages, which needs a new drawing first, and "Grafana vX.Y.Z" with
+("Grafana-managed alert rules"), and "Grafana vX.Y.Z" with
 Grafana's icon under Slack and Discord messages of Grafana's own contact points,
 which comes from the library `grafana/alerting`.
 
 The version shown in the help menu stays "Grafana vX.Y.Z" on purpose: Telopi is built on Grafana (AGPL-3.0).
+
+## Pictures and markers
+
+Grafana's cartoon character and its orange markers are replaced (PLT-351,
+design agreed on 2026-12-23):
+
+| File | What |
+|------|------|
+| `packages/grafana-ui/src/components/EmptyState/Grot*/*.svg` | The pictures on "not found", empty and "all done" pages: the line of Telopi's mark, under Grafana's file names. They take the text colour, so one file fits light and dark |
+| `public/img/grot-news.svg` | The same as `telopi_icon.svg`, in the news drawer (switched off in the Helm chart) |
+| `packages/grafana-data/src/themes/createColors.ts` | `telopiMarker` and `telopiBlue`: the marker of the open menu entry and tab, and the border of what is selected. Warnings and the star of a starred dashboard stay orange |
+| `packages/grafana-ui/src/components/Tabs/VerticalTab.tsx` | Upstream has its own orange there; it uses the marker now |
+
+`telopiPictures.test.ts` in `EmptyState/` fails when an upgrade brings either back.
+It also fails when upstream switches on `grafana.visualDesignRefresh`, whose
+themes (`visual_refresh_*.json`) bring orange markers of their own.
+Traces Drilldown is a plugin of its own and still has the character on its "not found" page.
 
 ## Menu
 

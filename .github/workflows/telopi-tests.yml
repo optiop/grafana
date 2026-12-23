@@ -60,6 +60,7 @@ jobs:
             public/app/features/plugins/admin/pages/PluginDetails \
             public/app/features/provisioning/Shared/GitSyncLimitationsAlert \
             public/app/plugins/panel/news \
+            packages/grafana-ui/src/components/EmptyState \
             packages/grafana-ui/src/components/PageLoader
 
   backend:
