@@ -47,7 +47,7 @@ export function NewsWrapper({ feedUrl }: NewsWrapperProps) {
           rel="noreferrer"
           title={t('news.link-title', 'Go to Grafana labs blog')}
         >
-          <img src={grotNewsSvg} alt="Grot reading news" />
+          <img src={grotNewsSvg} alt="" />
         </a>
       </div>
     </div>

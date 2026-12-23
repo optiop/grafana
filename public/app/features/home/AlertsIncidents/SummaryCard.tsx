@@ -134,11 +134,11 @@ export function SummaryCardPrefix({ children }: { children: ReactNode }) {
   return <span className={styles.prefix}>{children}</span>;
 }
 
-/** Happy Grot for an all-clear empty state, sized to fit the compact tab body. */
+/** Telopi: our "all done" picture for an all-clear empty state, sized to fit the compact tab body. */
 export function AllClearGrot() {
   const styles = useStyles2(getStyles);
-  // Width matches the drawing's 269:196 ratio; without it the SVG box fills the whole card width.
-  return <GrotCompleted width={88} height={64} className={styles.allClearGrot} />;
+  // Width matches the drawing's 300:160 ratio; without it the SVG box fills the whole card width.
+  return <GrotCompleted width={120} height={64} className={styles.allClearGrot} />;
 }
 
 const getStyles = (theme: GrafanaTheme2) => ({

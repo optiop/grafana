@@ -42,6 +42,7 @@ jobs:
       - name: Test Telopi's changes
         run: |
           yarn jest --ci --maxWorkers=3 \
+            packages/grafana-ui/src/components/EmptyState \
             public/app/core/components/AppChrome/MegaMenu \
             public/app/features/admin/telopi \
             public/app/features/alerting/unified/components/receivers/form/GrafanaReceiverForm \
