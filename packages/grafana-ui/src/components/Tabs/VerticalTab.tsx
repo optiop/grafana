@@ -79,7 +79,7 @@ const getTabStyles = (theme: GrafanaTheme2) => {
         bottom: '2px',
         top: '2px',
         borderRadius: theme.shape.radius.default,
-        backgroundImage: 'linear-gradient(0deg, #f05a28 30%, #fbca0a 99%)',
+        backgroundImage: theme.colors.gradients.brandVertical,
       },
     }),
     suffix: css({

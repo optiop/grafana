@@ -123,6 +123,11 @@ export const ThemeColorsInputSchema = createThemeColorsBaseSchema(ThemeRichColor
 /** @internal */
 export type ThemeColorsInput = z.infer<typeof ThemeColorsInputSchema>;
 
+// Telopi: what marks the open or selected thing is the blue of our mark, not Grafana's orange.
+// Warnings stay orange. A gradient, because it is used as a background image.
+const telopiBlue = '#4e80ee';
+const telopiMarker = `linear-gradient(${telopiBlue}, ${telopiBlue})`;
+
 class DarkColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   mode: ThemeColorsMode = 'dark';
 
@@ -194,7 +199,7 @@ class DarkColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   action = {
     hover: `rgba(${this.whiteBase}, 0.16)`,
     selected: `rgba(${this.whiteBase}, 0.12)`,
-    selectedBorder: palette.orangeDarkMain,
+    selectedBorder: telopiBlue,
     focus: `rgba(${this.whiteBase}, 0.16)`,
     hoverOpacity: 0.08,
     disabledText: this.text.disabled,
@@ -203,8 +208,8 @@ class DarkColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   };
 
   gradients = {
-    brandHorizontal: 'linear-gradient(270deg, #F55F3E 0%, #FF8833 100%)',
-    brandVertical: 'linear-gradient(0.01deg, #F55F3E 0.01%, #FF8833 99.99%)',
+    brandHorizontal: telopiMarker,
+    brandVertical: telopiMarker,
   };
 
   scrollbar = `rgba(${this.whiteBase}, 0.3)`;
@@ -288,7 +293,8 @@ class LightColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   action = {
     hover: `rgba(${this.blackBase}, 0.12)`,
     selected: `rgba(${this.blackBase}, 0.08)`,
-    selectedBorder: palette.orangeLightMain,
+    // Telopi: the darker blue of our buttons, so that it is easy to see on a row under the mouse too.
+    selectedBorder: palette.blueLightMain,
     hoverOpacity: 0.08,
     focus: `rgba(${this.blackBase}, 0.12)`,
     disabledBackground: `rgba(${this.blackBase}, 0.04)`,
@@ -297,8 +303,8 @@ class LightColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   };
 
   gradients = {
-    brandHorizontal: 'linear-gradient(90deg, #FF8833 0%, #F53E4C 100%)',
-    brandVertical: 'linear-gradient(0.01deg, #F53E4C -31.2%, #FF8833 113.07%)',
+    brandHorizontal: telopiMarker,
+    brandVertical: telopiMarker,
   };
 
   scrollbar = `rgba(${this.blackBase}, 0.3)`;
